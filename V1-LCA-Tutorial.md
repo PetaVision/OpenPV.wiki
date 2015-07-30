@@ -79,26 +79,22 @@ You'll be starting off with a params file that has already been tuned pretty wel
 
 The following picture is a simplified graphical representation of the params file for this run.
 
-![V1-LCA](https://sourceforge.net/p/petavision/code/HEAD/tree/trunk/docs/tutorial/basic/V1_LCA_simple.png?format=raw)
-
-If you are using the PetaVision Public AMI, you can make these drawings of any params file just by typing:
-
-    $ draw [name of params file]
+![V1-LCA](https://github.com/PetaVision/OpenPV/blob/master/pv-core/docs/tutorial/basic/V1_LCA_simple.png?raw=true)
     
 ## 2.1. Find your params file: V1_LCA.params    
     
-Go to where you downloaded PetaVision and navigate to: /PetaVision/docs/tutorial/basic/
+Go to where you downloaded PetaVision and navigate to: /pv-core/docs/tutorial/basic/
 In the case of AWS, you may want to copy the params file to your EBS volume in the event that your instance gets outbid and shut down. 
 
 ## 2.2. Inspect the params file
     
-First, just look over the params and see if you can understand the general structure of a params file.  It is organized into three categories: the 1) column, 2) layers, and 3) connections, to simulate a cortical column, with neurons and axons/dendrites in the brain. The params file you will be using is commented to help guide you along to highlight this structure of the params file. 
+First, just look over the params and see if you can understand the general structure of a params file.  It is organized into three categories: the 1) column, 2) layers, and 3) connections, to simulate a cortical column, with neurons and axons/dendrites in the brain. The params file you will be using has comments to help guide you along to highlight this structure of the params file. 
 
 ### 2.2.1. HyPerCol
 
-The column is what holds the whole experiment and all the layers are proportional to the column.  In PetaVision the column object is called HyPerCol for 'High Performance Column'. The 'y' is there because it spells hyper (a.k.a: legacy naming scheme stuff)
+The column is what holds the whole experiment and all the layers are proportional to the column.  In PetaVision the column object is called HyPerCol for 'High Performance Column'. The 'y' is there because it spells hyper (a.k.a: legacy naming scheme stuff - I didn't make it up)
 
-The column sets up a bunch of key experiment details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters. All of these parameters are fairly clearly identified but lets look at a few of the very important ones:
+The column sets up a bunch of key experiment details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters (relevant when using a normalized error layer, but we'll get to that soon enough). All of these parameters are fairly clearly identified but lets look at a few of the very important ones:
 
 HyPerCol Parameter  |  Description
 --------------------|--------------------------------------------------------------------
@@ -111,7 +107,7 @@ ny                  |  y-dimensions of column; typically match to input image si
 checkpointWriteDir  |  sets directory path for experiment checkpoints; usually output/Checkpoints
 dtAdaptFlag         |  tells PetaVision to use the adaptive timestep parameters for normalized error layers
 
-For more details on the HyPerCol please read the documentation:[HyPerCol Parameters](http://petavision.sourceforge.net/doxygen/html/classPV_1_1HyPerCol.html#member-group)
+For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerCol.html#member-group)
 
 ### 2.2.2. HyPerLayer
 
@@ -140,7 +136,7 @@ HyPerLCALayer           | "V1"       |    2
 ANNLayer                | "Recon"    |    1
 
 
-For more details on the HyPerLayer parameters please read the documentation:[HyPerLayer Parameters](http://petavision.sourceforge.net/doxygen/html/classPV_1_1HyPerLayer.html#member-group)
+For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerLayer.html#member-group)
 
         
 ### 2.2.3. Connections
@@ -163,7 +159,7 @@ MomentumConn      | "V1ToError"    | computes residual error between Image and V
 TransposeConn     | "ErrorToV1"    | makes a sparse representation of Image using LCA
 CloneKernelConn   | "V1ToRecon"    | clone V1ToError and convolve with V1 to make a reconstruction
 
-For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.sourceforge.net/doxygen/html/classPV_1_1HyPerConn.html#member-group)
+For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerConn.html#member-group)
 
 ## 2.3. Customize the params file for a run on your system
 
@@ -209,7 +205,7 @@ You've arrived at the moment of truth.  These final steps should take a couple o
 
 ## 3.1 Build PetaVision
 
-If you haven't already built PetaVision make PetaVision now.  You can follow the instructions from any of the installation instructions found in the doxygen documentation: http://petavision.sourceforge.net/doxygen/html/md_src_install_aws.html
+If you haven't already built PetaVision make PetaVision now.  You can follow the instructions from any of the installation instructions found in the doxygen documentation: [AWS Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_aws.html)
 
 You can do everything from BasicSystemsTest or if you prefer you can check out one of the sandboxes (eg. HyPerHLCA).  Just make sure you add the path to the sandbox to the CMakeLists.txt in the parent directory or PetaVision won't be able to build the executable file (the sandboxes are commented out at the bottom of the file, just scroll down and uncomment them to move on).
 
@@ -248,7 +244,6 @@ The main type of file you'll be examining are the '.pvp' files.  This is a PetaV
 
 ## 4.1 outputPath directory files
 
-
 In your output directory you should see the following files:
 
 File or Folder/         |   Description
@@ -266,10 +261,6 @@ timestamps/             |
 w1_V1ToError.pvp        | Weight values written on writeStep frequency
 
 Depending on how long you ran your experiment for and how frequently you set writeStep, the size of your .pvp files can range from kB to gB.  
-
-If you are on the AWS PetaVision Public AMI, we have already installed our params file drawer.  If you want to test this out, type:
-
-    $ draw pv.params
 
 ## 4.2 Checkpoint directory files
 

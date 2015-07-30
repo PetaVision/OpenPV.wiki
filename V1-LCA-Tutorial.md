@@ -1,6 +1,6 @@
 This basic tutorial will walk you through 1) downloading a dataset, 2) unsupervised training of a V1 dictionary using the LCA algorithm, and 3) analyzing the output using one of our automated scripts.  In the next tutorial we will look at how to train an SLP classifier using the V1 dictionary you train here.
 
-The intended audience of this tutorial is able to use some command line tool (eg. Terminal) to build and execute programs, edit text files (eg. vim, emacs), and is familiar with some essential ideas of [artificial neural networks](http://neuralnetworksanddeeplearning.com/chap1.html).  This tutorial guides you in creating a sparse representation (V1) of an image and a subsequent reconstructions using the LCA algorithm described by Christopher Rozell, Don Johnson, Richard Baraniuk, and Bruno Olshausen: [Locally Competitive Algorithms for Sparse Approximations[(http://www.ece.rice.edu/~dhj/rozell_icip2007.pdf).
+The intended audience of this tutorial is able to use some command line tool (eg. Terminal) to build and execute programs, edit text files (eg. vim, emacs), and is familiar with some essential ideas of [artificial neural networks](http://neuralnetworksanddeeplearning.com/chap1.html).  This tutorial guides you in creating a sparse representation (V1) of an image and a subsequent reconstructions using the LCA algorithm described by Christopher Rozell, Don Johnson, Richard Baraniuk, and Bruno Olshausen: [Locally Competitive Algorithms for Sparse Approximations](http://www.ece.rice.edu/~dhj/rozell_icip2007.pdf).
     
 Depending on your internet connection and the speed of your machine you should be able to get to Step 3, "Running PetaVision" and running the experiment in about an hour. Step 3 could take minutes to days depending on the speed of your machine (Many threaded CPUs + GPUs = faster) and how long you choose to train your network.
 
@@ -40,7 +40,140 @@ Esc              | exit insert mode
 
 You can run this tutorial using any Dataset but since we like the [KISS principle](https://en.wikipedia.org/wiki/KISS_principle), we're going to walk through getting a popular and well documented dataset: CIFAR.
 
-CIFAR consists of 50k training images plus 10k test images in 10 categories for classification.  The images are 32x32 color images of the following categories: airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck.  The dataset is hosted by the CS department at the University Toronto by Alex Krizhevsky (name sake for award winning 'AlexNet' implementation on Caffe).  This data set is simple to work with (from a whole image classification perspective) and since the images are small you will be able to run your experiments much faster than if you were try using larger pictures. 
+CIFAR consists of 50k training images plus 10k test images in 10 categories for classification.  The images are 32x32 color images of the following categories: airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck.  The dataset is hosted by the CS department at the University Toronto by Alex Krizhevsky (name sake for award winning 'AlexNet' implementation on Caffe).  This data set is simple to work with (from a whole image classification perspective) and since the images are small you will be able to run your experiments much faster than if you were try using larger pictures. Below is a table of example photos from the dataset.
+
+<table>
+    <tr>
+        <td class="cifar-class-name">airplane</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/airplane10.png" class="cifar-sample" /></td>
+    </tr>
+    <tr>
+        <td class="cifar-class-name">automobile</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/automobile10.png" class="cifar-sample" /></td>
+    </tr>
+    <tr>
+        <td class="cifar-class-name">bird</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/bird10.png" class="cifar-sample" /></td>
+    </tr>
+    <tr>
+        <td class="cifar-class-name">cat</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/cat10.png" class="cifar-sample" /></td>
+    </tr>
+    <tr>
+        <td class="cifar-class-name">deer</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/deer10.png" class="cifar-sample" /></td>
+    </tr>
+    <tr>
+        <td class="cifar-class-name">dog</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/dog10.png" class="cifar-sample" /></td>
+    </tr>
+    <tr>
+        <td class="cifar-class-name">frog</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/frog10.png" class="cifar-sample" /></td>
+    </tr>
+    <tr>
+        <td class="cifar-class-name">horse</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/horse10.png" class="cifar-sample" /></td>
+    </tr>
+    <tr>
+        <td class="cifar-class-name">ship</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/ship10.png" class="cifar-sample" /></td>
+    </tr>
+    <tr>
+        <td class="cifar-class-name">truck</td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck1.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck2.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck3.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck4.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck5.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck6.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck7.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck8.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck9.png" class="cifar-sample" /></td>
+        <td><img src="http://www.cs.toronto.edu/~kriz/cifar-10-sample/truck10.png" class="cifar-sample" /></td>
+    </tr>
+</table>
 
 For more information about the CIFAR dataset: http://www.cs.toronto.edu/~kriz/cifar.html
 
@@ -64,7 +197,7 @@ Navigate to where you unzipped the cifar-10-matlab.tar.gz file and extract the i
 
     $ cd ~/mountData/dataset/cifar-10-batches-mat/
     $ octave
-    > addpath('~/mountData/master/pv-core/mlab/HyPerLCA/')    # change the path to match where you put your repo of pv-core 
+    > addpath('~/workspace/pv-core/mlab/HyPerLCA/')    # change the path to match where you put your repo of pv-core 
     > extractCIFAR
 
 This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset.  Finally, the script concatenates all of the image list paths into a file called `mixed_cifar.txt`.
@@ -80,15 +213,17 @@ You'll be starting off with a params file that has already been tuned pretty wel
 The following picture is a simplified graphical representation of the params file for this run.
 
 ![V1-LCA](https://github.com/PetaVision/OpenPV/blob/master/pv-core/docs/tutorial/basic/V1_LCA_simple.png?raw=true)
-    
+
+Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Image`. `Image` passes its values using a 1-to-1 connection to `Error` via the solid green arrow, meaning the dimensions of `Error` match the dimensions of `Image`.  `Error` receives a sparsely reconstructed image from the `V1` that matches the same dimensions as `Image` via the solid red arrow called in the params file `V1ToError`. This solid red arrow is the connection we are most concerned about since it is the one that will be updated during training.  `Error` sends its values to `V1` by a transpose (indicated by the dashed green arrow) of the `V1ToError` connection. The reason for using the transpose of the connection is to allow learning based on the error of the corresponding image patch reconstructions.  Finally, `V1` sends its sparse reconstruction to `Recon` which is the same dimensions as `Image` using a clone of `V1ToError` connection. The values passed by `V1` to `Recon` are identical to the values `V1` passes to `Error`, the only difference is how the values are received and subsequently used. 
+
 ## 2.1. Find your params file: V1_LCA.params    
     
-Go to where you downloaded PetaVision and navigate to: /pv-core/docs/tutorial/basic/
+Go to where you downloaded PetaVision and navigate to the tutorial folder `cd ~/workspace/pv-core/docs/tutorial/basic/`
 In the case of AWS, you may want to copy the params file to your EBS volume in the event that your instance gets outbid and shut down. 
 
 ## 2.2. Inspect the params file
     
-First, just look over the params and see if you can understand the general structure of a params file.  It is organized into three categories: the 1) column, 2) layers, and 3) connections, to simulate a cortical column, with neurons and axons/dendrites in the brain. The params file you will be using has comments to help guide you along to highlight this structure of the params file. 
+First, just look over the params and see if you can understand the general structure of a params file.  It is organized into three categories: 1) column, 2) layers, and 3) connections, to simulate a cortical column, with neurons and axons/dendrites in the brain. The params file you will be using has comments to help guide you along to highlight this structure of the params file. 
 
 ### 2.2.1. HyPerCol
 
@@ -122,6 +257,7 @@ ANNNormalizedErrorLayer | "Error"  | computes residual error between Image and V
 HyPerLCALayer           | "V1"     | makes a sparse representation of Image using LCA
 ANNLayer                | "Recon"  | output for visualization
 
+
 Let's look more closely at some more of the layer parameters: displayPeriod, writeStep,  triggerFlag, and phase. Movie has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to Movie, you can change the writeStep for "Recon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
 
 While writeStep has to do with how frequently PetaVision outputs to the .pvp file (this is the unique binary format used for PetaVision), the triggerFlag in more in with the dynamics of the layers.  Notice only the "Recon" layer has a trigger flag and that the triggerLayerName = "Image".  This means that PetaVision will only process the convolution of the "Recon" after a new image is shown.  
@@ -135,17 +271,15 @@ ANNNormalizedErrorLayer | "Error"    |    1
 HyPerLCALayer           | "V1"       |    2
 ANNLayer                | "Recon"    |    1
 
-
 For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerLayer.html#member-group)
 
-        
 ### 2.2.3. Connections
         
 The connections connect neurons to other neurons in different layers. Similar to layers, connections are all subclassed from their base class HyPerConn. Connections are where the 'learning' of an artificial neural network happens.
 
-Connections in PetaVision are always described in terms of their pre and postLayerName, their channel code, and their patch size (or receptive field). Some connection parameters are inherited from another connection such as patch size for a TransposeConn or CloneKernelConn from the originalConnName.  We use a naming convention of [PreLayerName]To[PostLayerName] but it is not required if you explictly define the pre and post layer. 
+Connections in PetaVision are always described in terms of their pre and postLayerName, their channel code, and their patch size (or receptive field). Some connection parameters are inherited from another connection such as patch size for a TransposeConn or CloneKernelConn from the originalConnName.  We use a naming convention of `[PreLayerName]To[PostLayerName]` but it is not required if you explicitly define the pre and post layer. 
         
-The channelCode value determines if the connection is excitatory (0), inhibitory (1), or neither (-1).  Neither is useful when you are making a connection to an error layer to train the weights, but want the activity for the layer to come from a reconstruction layer. 
+The `channelCode` value determines if the connection is excitatory (0), inhibitory (1), or neither (-1).  Neither is useful when you are making a connection to an error layer to train the weights, but want the activity for the layer to come from a reconstruction layer. 
 
 Patch size is determined by the nxp, nyp, and nfp parameters.  Restrictions on how you can set these values are explained in detail in [Patch Size and Margin Width Requirements].
         

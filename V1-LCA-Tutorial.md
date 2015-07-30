@@ -425,7 +425,7 @@ One extra step for AWS users: scp the files from the AWS instance to your local 
 
 # 5. Experiment with Parameters
 
-Now is your chance to explore and experiment some with the different parameters.  Maybe you want to reduce the displayPeriod, modify the threshold, or change the learning rate of your connections.  Perhaps you want to use a totally different dataset.  If you move to a different dataset, make sure to modify the dimensions of the layers to match. 
+Now is your chance to explore and experiment some with the different parameters.  Maybe you want to reduce the displayPeriod, modify the threshold, or change the learning rate of your connections.  Perhaps you want to use a totally different dataset.  If you move to a different dataset, make sure to modify the dimensions of the layers to match the appropriate [scale factor](https://github.com/PetaVision/OpenPV/wiki/Scale-Factor).
 
 # 6. Comments / Questions?
 

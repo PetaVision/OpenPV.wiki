@@ -63,31 +63,12 @@ You can write your own script to extract and organize the CIFAR images, or you c
 Navigate to where you unzipped the cifar-10-matlab.tar.gz file and extract the images in octave:
 
     $ cd ~/mountData/dataset/cifar-10-batches-mat/
-    $ octave ~/mountData/pv-core/mlab/HyPerLCA/extractCIFAR.m
-
-    > addpath('~/mountData/mlab/HyPerLCA/')    # change the path to match 
+    $ octave
+    > addpath('~/mountData/master/pv-core/mlab/HyPerLCA/')    # change the path to match where you put your repo of pv-core 
     > extractCIFAR
-    > extractImagesOctave('data_batch_1.mat',1)
-    > extractImagesOctave('data_batch_2.mat',2)
-    > extractImagesOctave('data_batch_3.mat',3)
-    > extractImagesOctave('data_batch_4.mat',4)
-    > extractImagesOctave('data_batch_5.mat',5)
-    > extractImagesOctave('test_batch.mat',0)
-    >
-    > quit
 
-## 1.4. Combine the data_batches to make a master file list
-    
-Each run of extractImagesOctave produced a unique text file listing all the images in random order called 'randorder.txt' in the directory where  If you wish to expand your training dataset to include all of the training images, you can concatenate them by copying them to a common directory with different names (to avoid clobbering the files). Say you made the output directory for you CIFAR images ~/mountData/dataset/CIFAR:
+This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset.  Finally, the script concatenates all of the image list paths into a file called `mixed_cifar.txt`.
 
-    $ cd ~/mountData/dataset/CIFAR/   
-    $ cp data_batch_1/randorder.txt ./rand1.txt
-    $ cp data_batch_2/randorder.txt ./rand2.txt
-    $ cp data_batch_3/randorder.txt ./rand3.txt
-    $ cp data_batch_4/randorder.txt ./rand4.txt
-    $ cp data_batch_5/randorder.txt ./rand5.txt
-    $ cat *.txt > mixed_cifar.txt
-    
 Congratulations!  You now have a massive training dataset along with a test set that you will use in the next tutorial in creating a classifier.  For now we are only concerned about using the dataset for unsupervised learning.
     
 # 2. The Params File

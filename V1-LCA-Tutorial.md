@@ -4,14 +4,18 @@ The intended audience of this tutorial is able to use some command line tool (eg
     
 Depending on your internet connection and the speed of your machine you should be able to get to Step 3, "Running PetaVision" and running the experiment in about an hour. Step 3 could take minutes to days depending on the speed of your machine (Many threaded CPUs + GPUs = faster) and how long you choose to train your network.
 
+This tutorial will assume you are working on an AWS instance for the sake of referring to directory paths, but everything is possible off the cloud as well. 
+
 # 0. Pre-requisites:
 
-1. Successfully build PetaVision from the 'PetaVision Public AMI'
-    - [AWS Installation](https://sourceforge.net/p/petavision/wiki/Install%20PetaVision%20AWS/)
-    - [Ubuntu Installation](https://sourceforge.net/p/petavision/wiki/Install%20PetaVision%20Ubuntu/)
-    - [OSX Installation](https://sourceforge.net/p/petavision/wiki/Install%20PetaVision%20OSX/)
+1. Successfully build PetaVision from the 'PetaVision Public AMI' on AWS
+    - [AWS Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_aws.html)
+    - [Ubuntu Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_osx.html)
+    - [OSX Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_ubuntu.html)
     
-    These tutorials will take you through downloading and building PetaVision.  You can do everything in this tutorial using the PVSystemTests/BasicSystemTest build of PetaVision or another sandbox (eg. HyPerHLCA), but both and others will work.  For this tutorial, however, let's assume you are using the HyPerHLCA sandbox of PetaVision. 
+    These tutorials will take you through downloading and building PetaVision.  You can do everything in this tutorial using the PVSystemTests/BasicSystemTest build of PetaVision or another sandbox (eg. HyPerHLCA), but both and others will work.  For this tutorial, however, let's assume you are using the HyPerHLCA sandbox of PetaVision.
+
+    It is not necessary to build using AWS, but you'll save a bunch of time not needing to download dependencies and what not. 
     
 2. Know how to move around directories and edit/copy files using the command-line:
 
@@ -34,7 +38,7 @@ Esc              | exit insert mode
 
 # 1. Get your dataset 
 
-You can run this tutorial using any Dataset but since we like the K.I.S.S. principle, we're going to walk through getting a popular and well documented dataset: CIFAR.
+You can run this tutorial using any Dataset but since we like the [KISS principle](https://en.wikipedia.org/wiki/KISS_principle), we're going to walk through getting a popular and well documented dataset: CIFAR.
 
 CIFAR consists of 50k training images plus 10k test images in 10 categories for classification.  The images are 32x32 color images of the following categories: airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck.  The dataset is hosted by the CS department at the University Toronto by Alex Krizhevsky (name sake for award winning 'AlexNet' implementation on Caffe).  This data set is simple to work with (from a whole image classification perspective) and since the images are small you will be able to run your experiments much faster than if you were try using larger pictures. 
 
@@ -44,29 +48,25 @@ For more information about the CIFAR dataset: http://www.cs.toronto.edu/~kriz/ci
 
 Either visit the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html) or use the command line to get and unzip the database:
  
-    $ cd ~
+    $ cd ~/mountData
     $ mkdir dataset
     $ cd dataset
     $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
     $ tar -zxvf cifar-10-matlab.tar.gz
 
+If you are using a spot instance on AWS, you will probably want to put your dataset on your EBS volume (ie. ~/mountData) to avoid losing everything in the event you get outbid.
+
 ## 1.2. Extract CIFAR dataset 
 
-You can write your own script to extract and organize the CIFAR images, or you can use the one we're already prepared called 'extractImagesOctave.m'.  The script is located in the PetaVision trunk: PetaVision/mlab/HyPerLCA/extractImagesOctave.m. To use the script, you'll first need to modify extractImagesOctave.m by pointing to the correct local directories. Open the octave script in your favorite text editor and following the instructions.
-
-    $ cd ~/workspace/PetaVision/mlab/HyPerLCA
-    $ vim extractImagesOctave.m
-
-Make sure you saved your changes to the script before continuing to the next step. 
-
-## 1.3.  Extract images using octave script
+You can write your own script to extract and organize the CIFAR images, or you can use the one we're already prepared called `extractImagesOctave.m`.  The script is located in the OpenPV repo: `pv-core/mlab/HyPerLCA/extractImagesOctave.m`
     
 Navigate to where you unzipped the cifar-10-matlab.tar.gz file and extract the images in octave:
 
-    $ cd ~/dataset/cifar-10-batches-mat/
-    $ octave
+    $ cd ~/mountData/dataset/cifar-10-batches-mat/
+    $ octave ~/mountData/pv-core/mlab/HyPerLCA/extractCIFAR.m
 
-    > addpath('path/to/PetaVision/mlab/HyPerLCA')
+    > addpath('~/mountData/mlab/HyPerLCA/')    # change the path to match 
+    > extractCIFAR
     > extractImagesOctave('data_batch_1.mat',1)
     > extractImagesOctave('data_batch_2.mat',2)
     > extractImagesOctave('data_batch_3.mat',3)

@@ -6,6 +6,10 @@ Depending on your internet connection and the speed of your machine you should b
 
 This tutorial will assume you are working on an AWS instance for the sake of referring to directory paths, but everything is possible off the cloud as well. 
 
+If this is your first time looking at PetaVision, take a look at this guided tour of PetaVision:
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=nQCWrjSrKXg
+" target="_blank"><img src="http://img.youtube.com/vi/nQCWrjSrKXg/0.jpg" 
+alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>
 # 0. Pre-requisites:
 
 1. Successfully build PetaVision from the 'PetaVision Public AMI' on AWS
@@ -216,7 +220,7 @@ The following picture is a simplified graphical representation of the params fil
 
 Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Image`. `Image` passes its values using a 1-to-1 connection to `Error` via the solid green arrow, meaning the dimensions of `Error` match the dimensions of `Image`.  `Error` receives a sparsely reconstructed image from the `V1` that matches the same dimensions as `Image` via the solid red arrow called in the params file `V1ToError`. This solid red arrow is the connection we are most concerned about since it is the one that will be updated during training.  `Error` sends its values to `V1` by a transpose (indicated by the dashed green arrow) of the `V1ToError` connection. The reason for using the transpose of the connection is to allow learning based on the error of the corresponding image patch reconstructions.  Finally, `V1` sends its sparse reconstruction to `Recon` which is the same dimensions as `Image` using a clone of `V1ToError` connection. The values passed by `V1` to `Recon` are identical to the values `V1` passes to `Error`, the only difference is how the values are received and subsequently used. 
 
-## 2.1. Find your params file: V1_LCA.params    
+## 2.1. Find your params file: `V1_LCA.params`    
     
 Go to where you downloaded PetaVision and navigate to the tutorial folder `cd ~/workspace/pv-core/docs/tutorial/basic/`
 In the case of AWS, you may want to copy the params file to your EBS volume in the event that your instance gets outbid and shut down. 
@@ -231,16 +235,16 @@ The column is what holds the whole experiment and all the layers are proportiona
 
 The column sets up a bunch of key experiment details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters (relevant when using a normalized error layer, but we'll get to that soon enough). All of these parameters are fairly clearly identified but lets look at a few of the very important ones:
 
-HyPerCol Parameter  |  Description
---------------------|--------------------------------------------------------------------
-startTime           |  sets where experiment starts; usually 0
-stopTime            |  sets how long to run experiment; (start - stop)/dt = number of timesteps
-dt                  |  how long a timestep; modulations possible with adaptive timestep 
-outputPath          |  sets directory path for experiment output
-nx                  |  x-dimensions of column; typically match to input image size
-ny                  |  y-dimensions of column; typically match to input image size
-checkpointWriteDir  |  sets directory path for experiment checkpoints; usually output/Checkpoints
-dtAdaptFlag         |  tells PetaVision to use the adaptive timestep parameters for normalized error layers
+HyPerCol Parameter    |  Description
+----------------------|--------------------------------------------------------------------
+`startTime`           |  sets where experiment starts; usually 0
+`stopTime`            |  sets how long to run experiment; (start - stop)/dt = number of timesteps
+`dt`                  |  how long a timestep; modulations possible with adaptive timestep 
+`outputPath`          |  sets directory path for experiment output
+`nx`                  |  x-dimensions of column; typically match to input image size
+`ny`                  |  y-dimensions of column; typically match to input image size
+`checkpointWriteDir`  |  sets directory path for experiment checkpoints; usually output/Checkpoints
+`dtAdaptFlag`         |  tells PetaVision to use the adaptive timestep parameters for normalized error layers
 
 For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerCol.html#member-group)
 
@@ -250,12 +254,12 @@ The layers are where the neurons are contained and their dynamics described. You
 
 Some important parameters to notice are nxScale, nyScale and nf since they set up physical dimensions of the layer. phase and displayPeriod describe some of the temporal dynamics of the layer.  Most layers have their own unique properties that you can explore further on your own.  For now this is a good snapshot. The table below summarizes the types of layers we use and roles in this experiment:
         
-Layer Class             |  "Name"  |  Description
-------------------------|----------|------------------------------------------------
-Movie                   | "Image"  | loads image from imageListPath
-ANNNormalizedErrorLayer | "Error"  | computes residual error between Image and V1
-HyPerLCALayer           | "V1"     | makes a sparse representation of Image using LCA
-ANNLayer                | "Recon"  | output for visualization
+Layer Class               |   "Name"   |  Description
+--------------------------|------------|------------------------------------------------
+`Movie`                   | `"Image"`  | loads image from imageListPath
+`ANNNormalizedErrorLayer` | `"Error"`  | computes residual error between Image and V1
+`HyPerLCALayer`           | `"V1"`     | makes a sparse representation of Image using LCA
+`ANNLayer`                | `"Recon"`  | output for visualization
 
 
 Let's look more closely at some more of the layer parameters: displayPeriod, writeStep,  triggerFlag, and phase. Movie has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to Movie, you can change the writeStep for "Recon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
@@ -264,12 +268,12 @@ While writeStep has to do with how frequently PetaVision outputs to the .pvp fil
 
 But don't we want it to make the convolution using the sparse representation found at the end of the displayPeriod?  Keen observation. This is where phase comes in. Phase determines the order of layers to update at a given timestep.  To get the Recon from V1 before the new image makes its way to V1 and starts changing the sparse representation, we set phases as follows: 
 
-Layer Class             |  "Name"    |  Phase
-------------------------|------------|------------
-Movie                   | "Image"    |    0
-ANNNormalizedErrorLayer | "Error"    |    1
-HyPerLCALayer           | "V1"       |    2
-ANNLayer                | "Recon"    |    1
+Layer Class               |  "Name"      |  Phase
+--------------------------|--------------|------------
+`Movie`                   | `"Image"`    |    0
+`ANNNormalizedErrorLayer` | `"Error"`    |    1
+`HyPerLCALayer`           | `"V1"`       |    2
+`ANNLayer`                | `"Recon"`    |    1
 
 For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerLayer.html#member-group)
 
@@ -286,12 +290,12 @@ Patch size is determined by the nxp, nyp, and nfp parameters.  Restrictions on h
 The following table summarizes the types of connections that are used and their
 roles in this experiment:
 
-Connection Class  |  "Name"        |   Description
-------------------|----------------|-------------------------------------------
-HyPerConn         | "ImageToError" | loads image from imageListPath
-MomentumConn      | "V1ToError"    | computes residual error between Image and V1
-TransposeConn     | "ErrorToV1"    | makes a sparse representation of Image using LCA
-CloneKernelConn   | "V1ToRecon"    | clone V1ToError and convolve with V1 to make a reconstruction
+Connection Class    |  "Name"          |   Description
+--------------------|------------------|-------------------------------------------
+`HyPerConn`         | `"ImageToError"` | loads image from imageListPath
+`MomentumConn`      | `"V1ToError"`    | computes residual error between Image and V1
+`TransposeConn`     | `"ErrorToV1"`    | makes a sparse representation of Image using LCA
+`CloneKernelConn`   | `"V1ToRecon"`    | clone V1ToError and convolve with V1 to make a reconstruction
 
 For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerConn.html#member-group)
 
@@ -299,39 +303,41 @@ For more details on the HyPerConn parameters please read the documentation: [HyP
 
 The params file is tagged to let you know where you have to edit parameters before you run. The parameter will have a ! symbol at the beginning of the line if you need to edit it. If a parameter is tagged, there will be a small commented instruction following the tag. Before you move on to running the experiment, make sure you delete every !. When done, save the file and you will be ready to start your run.  The sections below identify  objects to make sure to review, however there are some extra ! comments you will want to look for (eg. writeStep is commented in all the layers since you may want to adjust depending on how frequently you plan to 
 
-* NOTE: Directory paths assume you organized your workspace as: ~/workspace/PetaVision
+* NOTE: Directory paths assume you organized your workspace as: `~/workspace/PetaVision`
 If this not where you put your PetaVision build, take note of where it is and update the file paths accordingly as you move through the tutorial.
 
-### 2.3.1. HyPerCol "column"
+### 2.3.1. `HyPerCol "column"`
 
-Parameter                   |       What to do
-----------------------------|------------------------------------------------------------
-stopTime                    | Currently at 10,000,000 = 1 time through the data set; multiply to run through dataset more times
-outputPath                  | Change to where you want to save your output
-checkpointWriteDir          | Change to where you want to save your checkpoints (usually outputPath/Checkpoints)
+Parameter                     |       What to do
+------------------------------|------------------------------------------------------------
+`stopTime`                    | Currently at 10,000,000 = 1 time through the data set; multiply to run through dataset more times
+`outputPath`                  | Change to where you want to save your output
+`checkpointWriteDir`          | Change to where you want to save your checkpoints (usually outputPath/Checkpoints)
         
-### 2.3.2. Movie "Image" | Update Image path 
+### 2.3.2. `Movie "Image"`
 
-Parameter       |       What to do
-----------------|------------------------------------------------------------
-imageListPath   | Change to point to your mixed_cifar.txt file created in step 1
+Parameter        |       What to do
+-----------------|------------------------------------------------------------
+`imageListPath`  | Change to point to your `mixed_cifar.txt` file created in step 1
 
         
-### 2.3.4. [Optional] MomentumConn "V1ToError" | Load weights from file]
+### 2.3.4. [Optional] `MomentumConn "V1ToError"` | Load weights from file
         
-This tutorial is designed to bring you from chaotic random weights to beautiful colorful gabors.  However, if you don't want to wait for your dictionary to mature and want to start off with well trained weights, we have included a well trained dictionary located at:
+This tutorial is designed to bring you from chaotic random weights to beautiful colorful gabors.  However, if you don't want to wait for your dictionary to mature and want to start off with well trained weights, we have included a well trained dictionary in the tutorial directory.
+
+To use these weights, start by changing `MomentumConn "V1ToError"` to `HyPerConn "V1ToError"`
             
-Parameter       |       What to do
-----------------|------------------------------------------------------------
-weightInitType  | Uncomment the one ending with "FileWeight";
-initWeightsFile | Change to point to ~/workspace/PetaVision/docs/tutorial/V1_LCA/V1ToError_W.pvp
+Parameter         |       What to do
+------------------|------------------------------------------------------------
+`weightInitType`  | Uncomment the one ending with `"FileWeight";`
+`initWeightsFile` | Change to point to `~/workspace/PetaVision/docs/tutorial/V1_LCA/V1ToError_W.pvp`
 
-Delete or comment out with two slashes // the following paramaters
+Comment out with two slashes `//` the following paramaters
 
-* weightInitType  Comment the one ending with "UniformRandomWeight";
-* wMinInit
-* wMaxInit
-* sparseFraction
+* `weightInitType`  Comment the one ending with "UniformRandomWeight";
+* `wMinInit`
+* `wMaxInit`
+* `sparseFraction`
 
 # 3. Running PetaVision
 
@@ -380,19 +386,19 @@ The main type of file you'll be examining are the '.pvp' files.  This is a PetaV
 
 In your output directory you should see the following files:
 
-File or Folder/         |   Description
-------------------------|-----------------------------------------------------------------
-a0_Image.pvp            | Image layer activity written on Image writeStep frequency
-a1_Error.pvp            | Error layer activity written on Error writeStep frequency
-a2_V1.pvp               | V1 layer activity written on V1 writeStep frequency
-a3_Recon.pvp            | Recon layer activity written on Recon writeStep frequency
-Checkpoints/            | Contains folders of Checkpoints written on checkpointWriteStepInterval
-Error_timescales.txt    | Log of Error layer timescales
-HyPerCol_timescales.txt | Log of aggregated Error timescales; adaptive time-step information
-log.txt                 | Generated from -l flag; saved stdout 
-pv.params               | PetaVision generated params file; removes all the comments; preferred for drawing diagrams
-timestamps/             |
-w1_V1ToError.pvp        | Weight values written on writeStep frequency
+File or Folder/           |   Description
+--------------------------|-----------------------------------------------------------------
+`a0_Image.pvp`            | Image layer activity written on Image writeStep frequency
+`a1_Error.pvp`            | Error layer activity written on Error writeStep frequency
+`a2_V1.pvp`               | V1 layer activity written on V1 writeStep frequency
+`a3_Recon.pvp`            | Recon layer activity written on Recon writeStep frequency
+`Checkpoints/`            | Contains folders of Checkpoints written on checkpointWriteStepInterval
+`Error_timescales.txt`    | Log of Error layer timescales
+`HyPerCol_timescales.txt` | Log of aggregated Error timescales; adaptive time-step information
+`log.txt`                 | Generated from -l flag; saved stdout 
+`pv.params`               | PetaVision generated params file; removes all the comments; preferred for drawing diagrams
+`timestamps/`             |
+`w1_V1ToError.pvp`        | Weight values written on writeStep frequency
 
 Depending on how long you ran your experiment for and how frequently you set writeStep, the size of your .pvp files can range from kB to gB.  
 
@@ -413,21 +419,14 @@ outputs in the newly created folder 'Analysis'
 
 ## 4.4 [Cloud - AWS] - view the files on your local machine
 
-One extra step for you AWS users: scp the files from the AWS instance to your local machine to view.
+One extra step for AWS users: scp the files from the AWS instance to your local machine to view.
 
-    $ scp -r -i ~/.ssh/cred ec2-user@[000.000.000.000]:/home/ec2-user/mountData/V1_LCA/output/Analysis .
+    $ scp -r ec2-user@[000.000.000.000]:/home/ec2-user/mountData/V1_LCA/output/Analysis .
 
-# 5. Run PetaVision with the Test Dataset
+# 5. Experiment with Parameters
 
-Now that you have run PetaVision, trained a dictionary, and reviewed the weights and reconstructions, let's use that dictionary on some test data.
-
-# 6. Experiment with Parameters
-
-Now is your chance to explore and experiment some with the different parameters.  Maybe you want to reduce the displayPeriod, modify the threshold, or change the learning rate of your connections.  Perhaps you want to use a totally different dataset.  
-
-Whatever you do, be sure to come back and tune in when we use the weights that you just trained to design a SLP classifier. 
-
+Now is your chance to explore and experiment some with the different parameters.  Maybe you want to reduce the displayPeriod, modify the threshold, or change the learning rate of your connections.  Perhaps you want to use a totally different dataset.  If you move to a different dataset, make sure to modify the dimensions of the layers to match. 
 
 # 6. Comments / Questions?
 
-I hope you found this tutorial helpful. If you identify any errors and opportunities for improvement to this tutorial, please contact the developers of PetaVision using the e-mail listed on sourceforge with "V1_LCA_tutorial" in the subject line.
+I hope you found this tutorial helpful. If you identify any errors and opportunities for improvement to this tutorial, please submit an Issue on GitHub with the tag "V1_LCA_tutorial" in the subject line.

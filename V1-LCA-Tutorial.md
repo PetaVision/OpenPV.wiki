@@ -216,7 +216,7 @@ You'll be starting off with a params file that has already been tuned pretty wel
 
 The following picture is a simplified graphical representation of the params file for this run.
 
-![V1-LCA](https://github.com/PetaVision/blob/master/pv-core/docs/tutorial/basic/V1_LCA_simple.png?raw=true)
+![V1-LCA](https://github.com/PetaVision/OpenPV/blob/master/pv-core/docs/tutorial/basic/V1_LCA_simple.png?raw=true)
 
 Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Image`. `Image` passes its values using a 1-to-1 connection to `Error` via the solid green arrow, meaning the dimensions of `Error` match the dimensions of `Image`.  `Error` receives a sparsely reconstructed image from the `V1` that matches the same dimensions as `Image` via the solid red arrow called in the params file `V1ToError`. This solid red arrow is the connection we are most concerned about since it is the one that will be updated during training.  `Error` sends its values to `V1` by a transpose (indicated by the dashed green arrow) of the `V1ToError` connection. The reason for using the transpose of the connection is to allow learning based on the error of the corresponding image patch reconstructions.  Finally, `V1` sends its sparse reconstruction to `Recon` which is the same dimensions as `Image` using a clone of `V1ToError` connection. The values passed by `V1` to `Recon` are identical to the values `V1` passes to `Error`, the only difference is how the values are received and subsequently used. 
 

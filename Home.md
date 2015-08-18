@@ -11,8 +11,8 @@ alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>
 
 
 To install PetaVision on your machine, use one of the following instructions for your set-up:
-    - [AWS Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_aws.html)
-    - [OSX Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_osx.html)
-    - [Ubuntu Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_ubuntu.html)
+    - [AWS Installation](http://petavision.github.io/doxygen/md_src_install_aws.html)
+    - [OSX Installation](http://petavision.github.io/doxygen/md_src_install_osx.html)
+    - [Ubuntu Installation](http://petavision.github.io/doxygen/md_src_install_ubuntu.html)
 
 Once you have a running instance hop over to our [V1_LCA Tutorial](https://github.com/PetaVision/OpenPV/wiki/V1-LCA-Tutorial) to play with some data and get a feel for how to train a network with PetaVision.

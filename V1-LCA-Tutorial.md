@@ -13,9 +13,9 @@ alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>
 # 0. Pre-requisites:
 
 1. Successfully build PetaVision from the 'PetaVision Public AMI' on AWS
-    - [AWS Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_aws.html)
-    - [Ubuntu Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_osx.html)
-    - [OSX Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_ubuntu.html)
+    - [AWS Installation](http://petavision.github.io/doxygen/md_src_install_aws.html)
+    - [Ubuntu Installation](http://petavision.github.io/doxygen/md_src_install_osx.html)
+    - [OSX Installation](http://petavision.github.io/doxygen/md_src_install_ubuntu.html)
     
     These tutorials will take you through downloading and building PetaVision.  You can do everything in this tutorial using the PVSystemTests/BasicSystemTest build of PetaVision or another sandbox (eg. HyPerHLCA), but both and others will work.  For this tutorial, however, let's assume you are using the HyPerHLCA sandbox of PetaVision.
 
@@ -216,7 +216,7 @@ You'll be starting off with a params file that has already been tuned pretty wel
 
 The following picture is a simplified graphical representation of the params file for this run.
 
-![V1-LCA](https://github.com/PetaVision/OpenPV/blob/master/pv-core/docs/tutorial/basic/V1_LCA_simple.png?raw=true)
+![V1-LCA](https://github.com/PetaVision/blob/master/pv-core/docs/tutorial/basic/V1_LCA_simple.png?raw=true)
 
 Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Image`. `Image` passes its values using a 1-to-1 connection to `Error` via the solid green arrow, meaning the dimensions of `Error` match the dimensions of `Image`.  `Error` receives a sparsely reconstructed image from the `V1` that matches the same dimensions as `Image` via the solid red arrow called in the params file `V1ToError`. This solid red arrow is the connection we are most concerned about since it is the one that will be updated during training.  `Error` sends its values to `V1` by a transpose (indicated by the dashed green arrow) of the `V1ToError` connection. The reason for using the transpose of the connection is to allow learning based on the error of the corresponding image patch reconstructions.  Finally, `V1` sends its sparse reconstruction to `Recon` which is the same dimensions as `Image` using a clone of `V1ToError` connection. The values passed by `V1` to `Recon` are identical to the values `V1` passes to `Error`, the only difference is how the values are received and subsequently used. 
 
@@ -246,7 +246,7 @@ HyPerCol Parameter    |  Description
 `checkpointWriteDir`  |  sets directory path for experiment checkpoints; usually output/Checkpoints
 `dtAdaptFlag`         |  tells PetaVision to use the adaptive timestep parameters for normalized error layers
 
-For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerCol.html#member-group)
+For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerCol.html#member-group)
 
 ### 2.2.2. HyPerLayer
 
@@ -275,7 +275,7 @@ Layer Class               |  "Name"      |  Phase
 `HyPerLCALayer`           | `"V1"`       |    2
 `ANNLayer`                | `"Recon"`    |    1
 
-For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerLayer.html#member-group)
+For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerLayer.html#member-group)
 
 ### 2.2.3. Connections
         
@@ -297,7 +297,7 @@ Connection Class    |  "Name"          |   Description
 `TransposeConn`     | `"ErrorToV1"`    | makes a sparse representation of Image using LCA
 `CloneKernelConn`   | `"V1ToRecon"`    | clone V1ToError and convolve with V1 to make a reconstruction
 
-For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/OpenPV/doxygen/classPV_1_1HyPerConn.html#member-group)
+For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerConn.html#member-group)
 
 ## 2.3. Customize the params file for a run on your system
 
@@ -345,7 +345,7 @@ You've arrived at the moment of truth.  These final steps should take a couple o
 
 ## 3.1 Build PetaVision
 
-If you haven't already built PetaVision make PetaVision now.  You can follow the instructions from any of the installation instructions found in the doxygen documentation: [AWS Installation](http://petavision.github.io/OpenPV/doxygen/md_src_install_aws.html)
+If you haven't already built PetaVision make PetaVision now.  You can follow the instructions from any of the installation instructions found in the doxygen documentation: [AWS Installation](http://petavision.github.io/doxygen/md_src_install_aws.html)
 
 You can do everything from BasicSystemsTest or if you prefer you can check out one of the sandboxes (eg. HyPerHLCA).  Just make sure you add the path to the sandbox to the CMakeLists.txt in the parent directory or PetaVision won't be able to build the executable file (the sandboxes are commented out at the bottom of the file, just scroll down and uncomment them to move on).
 
@@ -425,8 +425,8 @@ One extra step for AWS users: scp the files from the AWS instance to your local 
 
 # 5. Experiment with Parameters
 
-Now is your chance to explore and experiment some with the different parameters.  Maybe you want to reduce the displayPeriod, modify the threshold, or change the learning rate of your connections.  Perhaps you want to use a totally different dataset.  If you move to a different dataset, make sure to modify the dimensions of the layers to match the appropriate [scale factor](https://github.com/PetaVision/OpenPV/wiki/Scale-Factor).
+Now is your chance to explore and experiment some with the different parameters.  Maybe you want to reduce the displayPeriod, modify the threshold, or change the learning rate of your connections.  Perhaps you want to use a totally different dataset.  If you move to a different dataset, make sure to modify the dimensions of the layers to match the appropriate [scale factor](https://github.com/PetaVision/wiki/Scale-Factor).
 
 # 6. Comments / Questions?
 
-I hope you found this tutorial helpful. If you identify any errors and opportunities for improvement to this tutorial, please submit an [Issue](https://github.com/PetaVision/OpenPV/issues/new) on GitHub with the tag "V1_LCA_tutorial" in the subject line.
+I hope you found this tutorial helpful. If you identify any errors and opportunities for improvement to this tutorial, please submit an [Issue](https://github.com/PetaVision/issues/new) on GitHub with the tag "V1_LCA_tutorial" in the subject line.

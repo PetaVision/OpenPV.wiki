@@ -32,34 +32,24 @@ The idea behind sparse coding is that natural scenes can be decomposed into basi
 Locally Competitive Algorithms (Rozell et al., 2008) is a dynamical sparse solver. The big advantage of such a model is that all computations are local, allowing for the algorithm to be massively parallelizable. Here, the residual is the difference between the input and the reconstruction. This in turn drives the thresholded activations _u_, changing the reconstruction to better match the input. These dynamics converge to create a sparse representation of the input.
 
 #Run Setup
-First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal
+First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal to get the dataset.
 
 ````````````````````````````
-$ cd ~/mountData
-$ mkdir dataset
-$ cd dataset
 $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
 $ tar -zxvf cifar-10-matlab.tar.gz
 ````````````````````````````
 
 You can write your own script to extract and organize the CIFAR images, or you can use the one we're already prepared called extractImagesOctave.m. The script is located in the OpenPV repo: pv-core/mlab/HyPerLCA/extractImagesOctave.m
 
-Navigate to where you unzipped the cifar-10-matlab.tar.gz file and extract the images in octave:
-
 `````````````````````````````
-$ cd ~/mountData/dataset/cifar-10-batches-mat/
 $ octave
 > addpath('~/path/to/OpenPV/pv-core/mlab/HyPerLCA/')
 > extractCIFAR
 `````````````````````````````
 
-This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called mixed_cifar.txt.
+This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.
 
-The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/V1CifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top. Change your 
-
-
-
-
+The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/V1CifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top. Change your _cifarInputPath_ to the directory of _mixed_cifar.txt_, as well as a proper _outputPath_ for the model output.
 
 To generate an OpenPV friendly parameter file, simply run.
 `lua LCA_Cifar.lua > LCA_CIFAR.generated.params`

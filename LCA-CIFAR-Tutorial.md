@@ -19,8 +19,6 @@ The topics of this tutorial will cover
 - [3.](#learning-basis-vectors) Learning a set of basis vectors from the [CIFAR](http://www.cs.toronto.edu/~kriz/cifar.html) dataset
 - [4.](#analysis) Analysis of the output
 
-TODO, make links in overview
-
 #Sparse Coding and Locally Competitive Algorithms
 
 ![](http://imgur.com/5lU2lV5.png)

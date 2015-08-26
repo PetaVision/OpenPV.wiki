@@ -22,45 +22,32 @@ The topics of this tutorial will cover
 TODO, make links in overview
 
 #Sparse Coding and Locally Competitive Algorithms
-Field and Olshausen, 1997
-Rozell et al., 2008
 
-![](http://imgur.com/5lU2lV5)
+![](http://imgur.com/5lU2lV5.png)
 
-The idea behind sparse coding is that natural scenes can be decomposed into basic image primitives. A random patch of an image can be represented as a weighted linear sum of a set of basis vectors. There exists an infinite amount of ways to reconstruct the patch (even with random noise). However, the idea of sparse coding is to use as few of these basis vectors to reconstruct the patch. There exists a tradeoff between the sparsity value and reconstruction error, controlled by the free parameter _lambda_.
+The idea behind sparse coding is that natural scenes can be decomposed into basic image primitives (Field and Olshausen, 1997). A random patch of an image can be represented as a weighted (_T(u)_) linear sum of a set of basis vectors (_Phi_). There exists an infinite amount of ways to reconstruct the patch (even with random noise). However, the idea of sparse coding is to use as few of these basis vectors to reconstruct the patch. There exists a tradeoff between the sparsity value and reconstruction error, controlled by the free parameter _lambda_. Minimizing the energy function with respect to _Phi_, or the basis vectors, learns correlations within the data. In the case of images, these correlations end up being Gabor-like edge detector filters or shading elements (in the case of non-whitened inputs).
+
+![](http://i.imgur.com/x3kGwGW.png)
+
+Locally Competitive Algorithms (Rozell et al., 2008) is a dynamical sparse solver. The big advantage of such a model is that all computations are local, allowing for the algorithm to be massively parallelizable. Here, the residual is the difference between the input and the reconstruction. This in turn drives the thresholded activations _u_, changing the reconstruction to better match the input. These dynamics converge to create a sparse representation of the input.
+
+#The parameter file
+The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/V1CifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top.
+
+To generate an OpenPV friendly parameter file, simply run.
+`lua LCA_Cifar.lua > LCA_CIFAR.generated.params`
+
+To view the block diagram of the parameter file, run the draw tool.
+`~/path/to/OpenPV/pv-core/plab/draw LCA_CIFAR.generated.params`
+
+The visualization of the parameter file should look like so.
+
+![](http://i.imgur.com/fkueD2Z.png)
 
 HERE
 
-# 1. Get your dataset 
+[CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html)
 
-You can run this tutorial using any Dataset but since we like the [KISS principle](https://en.wikipedia.org/wiki/KISS_principle), we're going to walk through getting a popular and well documented dataset: CIFAR.
-
-## 1.1. Download CIFAR dataset
-
-Either visit the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html) or use the command line to get and unzip the database:
- 
-    $ cd ~/mountData
-    $ mkdir dataset
-    $ cd dataset
-    $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
-    $ tar -zxvf cifar-10-matlab.tar.gz
-
-If you are using a spot instance on AWS, you will probably want to put your dataset on your EBS volume (ie. ~/mountData) to avoid losing everything in the event you get outbid.
-
-## 1.2. Extract CIFAR dataset 
-
-You can write your own script to extract and organize the CIFAR images, or you can use the one we're already prepared called `extractImagesOctave.m`.  The script is located in the OpenPV repo: `pv-core/mlab/HyPerLCA/extractImagesOctave.m`
-    
-Navigate to where you unzipped the cifar-10-matlab.tar.gz file and extract the images in octave:
-
-    $ cd ~/mountData/dataset/cifar-10-batches-mat/
-    $ octave
-    > addpath('~/workspace/pv-core/mlab/HyPerLCA/')    # change the path to match where you put your repo of pv-core 
-    > extractCIFAR
-
-This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset.  Finally, the script concatenates all of the image list paths into a file called `mixed_cifar.txt`.
-
-Congratulations!  You now have a massive training dataset along with a test set that you will use in the next tutorial in creating a classifier.  For now we are only concerned about using the dataset for unsupervised learning.
     
 # 2. The Params File
     

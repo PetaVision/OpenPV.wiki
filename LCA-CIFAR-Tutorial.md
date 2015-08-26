@@ -49,7 +49,7 @@ $ octave
 
 This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.
 
-The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/V1CifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top. Change your _cifarInputPath_ to the directory of _mixed_cifar.txt_, as well as a proper _outputPath_ for the model output.
+The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/V1CifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top. Change your _cifarInputPath_ to the directory of _mixed_cifar.txt_, as well as a proper _outputPath_ for the model output. The rest of these parameters are already tuned for the file.
 
 To generate an OpenPV friendly parameter file, simply run.
 `lua LCA_Cifar.lua > LCA_CIFAR.generated.params`
@@ -61,38 +61,14 @@ The visualization of the parameter file should look like so.
 
 ![](http://i.imgur.com/fkueD2Z.png)
 
-Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Input`. `Input` scales its values to `InputScaled`, which then passes its values to `Error` on the positive channel, specified by the green arrow.  `Error` receives a sparsely reconstructed image from the `V1` on the negative channel, specified by the red arrow. This solid red arrow is the connection we are most concerned about since it is the one that will be updated during training.  `Error` sends its values to `V1` by a transpose (indicated by the dashed green arrow) of the `V1ToError` connection. The reason for using the transpose of the connection is to allow learning based on the error of the corresponding image patch reconstructions.  Finally, `V1` sends its sparse reconstruction to `Recon` which is the same dimensions as `Image` using a clone of `V1ToError` connection. The values passed by `V1` to `Recon` are identical to the values `V1` passes to `Error`, the only difference is how the values are received and subsequently used. 
+Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Input`. `Input` scales its values to `InputScaled`, which then passes its values to `InputScaledError_V1` on the positive channel, specified by the dotted green arrow, where the dotted specifies that the values are simply copied over.  `InputScaledError_V1` receives a reconstructed image from the `V1` on the negative channel, specified by the red arrow. The bold arrow specifies that the connection is plastic, or that we will be applying a Hebbian learning rule to update the weights. `InputScaledError_V1` sends its values to `V1` via a transpose (indicated by the dashed arrow). Finally, `V1` sends a copy of its reconstruction to InputScaledRecon_V1 so that we can view what is being reconstructed. Connections with the same numbers on the diagram specify the same sets of weights, either transposed or cloned.
 
-HERE
+##Parameter files
+Most parameters of the model are abstracted out in the lua file to help readability. The generated parameter file will be verbose, and contains 3 important categories: 1) column, 2) layers, and 3) connections to simulate a cortical column, with neurons and axons/dendrites in the brain. This section is optional, and goes into details of various parameters of the generated parameter file.
 
+###HyPerCol
 
-
-    
-# 2. The Params File
-    
-The params file is where each experiment is described in English for PetaVision. It details the different objects (ie. column, layers, and connections) that are used by PetaVision.
-    
-You'll be starting off with a params file that has already been tuned pretty well but feel free to modify parameters as you experiment to try to identify different results.  
-
-The following picture is a simplified graphical representation of the params file for this run.
-
-![V1-LCA](https://github.com/PetaVision/OpenPV/blob/master/pv-core/docs/tutorial/basic/V1_LCA_simple.png?raw=true)
-
-
-## 2.1. Find your params file: `V1_LCA.params`    
-    
-Go to where you downloaded PetaVision and navigate to the tutorial folder `cd ~/workspace/pv-core/docs/tutorial/basic/`
-In the case of AWS, you may want to copy the params file to your EBS volume in the event that your instance gets outbid and shut down. 
-
-## 2.2. Inspect the params file
-    
-First, just look over the params and see if you can understand the general structure of a params file.  It is organized into three categories: 1) column, 2) layers, and 3) connections, to simulate a cortical column, with neurons and axons/dendrites in the brain. The params file you will be using has comments to help guide you along to highlight this structure of the params file. 
-
-### 2.2.1. HyPerCol
-
-The column is what holds the whole experiment and all the layers are proportional to the column.  In PetaVision the column object is called HyPerCol for 'High Performance Column'. The 'y' is there because it spells hyper (a.k.a: legacy naming scheme stuff - I didn't make it up)
-
-The column sets up a bunch of key experiment details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters (relevant when using a normalized error layer, but we'll get to that soon enough). All of these parameters are fairly clearly identified but lets look at a few of the very important ones:
+The column is what holds the whole experiment and all the layers are proportional to the column. The column sets up a bunch of key experiment details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters (relevant when using a normalized error layer, but we'll get to that soon enough). All of these parameters are fairly clearly identified but lets look at a few of the very important ones:
 
 HyPerCol Parameter    |  Description
 ----------------------|--------------------------------------------------------------------
@@ -107,9 +83,9 @@ HyPerCol Parameter    |  Description
 
 For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerCol.html#member-group)
 
-### 2.2.2. HyPerLayer
+###HyPerLayer
 
-The layers are where the neurons are contained and their dynamics described. You can set up a layers that convolve inputs, have self-self interactions, or even just copy the layer properties or activities of one layer to another ... and more. All layers are subclassed from HyPerLayer and you can read about their individual properties by following some of the doxygen documentation.
+The layers are where the neurons are contained and their dynamics described. You can set up a layers that convolve inputs, have self-self interactions, or even just copy the layer properties or activities of one layer to another and more. All layers are subclassed from HyPerLayer and you can read about their individual properties by following some of the doxygen documentation.
 
 Some important parameters to notice are nxScale, nyScale and nf since they set up physical dimensions of the layer. phase and displayPeriod describe some of the temporal dynamics of the layer.  Most layers have their own unique properties that you can explore further on your own.  For now this is a good snapshot. The table below summarizes the types of layers we use and roles in this experiment:
         
@@ -136,7 +112,7 @@ Layer Class               |  "Name"      |  Phase
 
 For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerLayer.html#member-group)
 
-### 2.2.3. Connections
+###Connections
         
 The connections connect neurons to other neurons in different layers. Similar to layers, connections are all subclassed from their base class HyPerConn. Connections are where the 'learning' of an artificial neural network happens.
 
@@ -158,53 +134,11 @@ Connection Class    |  "Name"          |   Description
 
 For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerConn.html#member-group)
 
-## 2.3. Customize the params file for a run on your system
+# Learning Basis Vectors
 
-The params file is tagged to let you know where you have to edit parameters before you run. The parameter will have a ! symbol at the beginning of the line if you need to edit it. If a parameter is tagged, there will be a small commented instruction following the tag. Before you move on to running the experiment, make sure you delete every !. When done, save the file and you will be ready to start your run.  The sections below identify  objects to make sure to review, however there are some extra ! comments you will want to look for (eg. writeStep is commented in all the layers since you may want to adjust depending on how frequently you plan to 
+After generating the OpenPV friendly parameter file
 
-* NOTE: Directory paths assume you organized your workspace as: `~/workspace/PetaVision`
-If this not where you put your PetaVision build, take note of where it is and update the file paths accordingly as you move through the tutorial.
-
-### 2.3.1. `HyPerCol "column"`
-
-Parameter                     |       What to do
-------------------------------|------------------------------------------------------------
-`stopTime`                    | Currently at 10,000,000 = 1 time through the data set; multiply to run through dataset more times
-`outputPath`                  | Change to where you want to save your output
-`checkpointWriteDir`          | Change to where you want to save your checkpoints (usually outputPath/Checkpoints)
-        
-### 2.3.2. `Movie "Image"`
-
-Parameter        |       What to do
------------------|------------------------------------------------------------
-`imageListPath`  | Change to point to your `mixed_cifar.txt` file created in step 1
-
-        
-### 2.3.4. [Optional] `MomentumConn "V1ToError"` | Load weights from file
-        
-This tutorial is designed to bring you from chaotic random weights to beautiful colorful gabors.  However, if you don't want to wait for your dictionary to mature and want to start off with well trained weights, we have included a well trained dictionary in the tutorial directory.
-
-To use these weights, start by changing `MomentumConn "V1ToError"` to `HyPerConn "V1ToError"`
-            
-Parameter         |       What to do
-------------------|------------------------------------------------------------
-`weightInitType`  | Uncomment the one ending with `"FileWeight";`
-`initWeightsFile` | Change to point to `~/workspace/PetaVision/docs/tutorial/V1_LCA/V1ToError_W.pvp`
-
-Comment out with two slashes `//` the following paramaters
-
-* `weightInitType`  Comment the one ending with "UniformRandomWeight";
-* `wMinInit`
-* `wMaxInit`
-* `sparseFraction`
-
-# 3. Running PetaVision
-
-You've arrived at the moment of truth.  These final steps should take a couple of minutes if everything else has been working smoothly.  PetaVision has a built in params file error checker and will halt the run if something was misspelled.  You'll just want to pay attention to the runtime output to decipher where you have to fix the params file.  Frequently the error is a missing semi-colon ';' at the end of a line or a misspelled parameter.  PetaVision specific errors (eg. incompatible patch sizes or layers) produced unique error messages with detailed instructions about how to try to fix our params file. 
-
-## 3.1 Build PetaVision
-
-If you haven't already built PetaVision make PetaVision now.  You can follow the instructions from any of the installation instructions found in the doxygen documentation: [AWS Installation](http://petavision.github.io/doxygen/md_src_install_aws.html)
+HERE
 
 You can do everything from BasicSystemsTest or if you prefer you can check out one of the sandboxes (eg. HyPerHLCA).  Just make sure you add the path to the sandbox to the CMakeLists.txt in the parent directory or PetaVision won't be able to build the executable file (the sandboxes are commented out at the bottom of the file, just scroll down and uncomment them to move on).
 

@@ -1,5 +1,6 @@
 #Introduction
 This basic tutorial will walk you through implementing our modified LCA algorithm, described by Christopher Rozell et al. via [Locally Competitive Algorithms for Sparse Approximations](http://www.ece.rice.edu/~dhj/rozell_icip2007.pdf). For a quick introduction to OpenPV, please take a look at this guided tour:
+
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=nQCWrjSrKXg
 " target="_blank"><img src="http://img.youtube.com/vi/nQCWrjSrKXg/0.jpg" 
 alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>

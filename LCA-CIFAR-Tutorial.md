@@ -5,12 +5,12 @@ This basic tutorial will walk you through implementing our modified LCA algorith
 " target="_blank"><img src="http://img.youtube.com/vi/nQCWrjSrKXg/0.jpg" 
 alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>
 
-This tutorial assumes you have OpenPV and all prerequisites downloaded and compiled with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
+This tutorial assumes you have OpenPV and all dependencies downloaded and compiled with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
 - [AWS Installation](http://petavision.github.io/doxygen/md_src_install_aws.html)
 - [Ubuntu Installation](http://petavision.github.io/doxygen/md_src_install_osx.html)
 - [OSX Installation](http://petavision.github.io/doxygen/md_src_install_ubuntu.html)
 
-All files referenced from this tutorial is available on the repository via TODO
+All files referenced from this tutorial is available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/demo/V1CifarDemo).
 
 #Overview
 The topics of this tutorial will cover
@@ -19,8 +19,16 @@ The topics of this tutorial will cover
 - Learning a set of basis vectors from the [CIFAR](http://www.cs.toronto.edu/~kriz/cifar.html) dataset
 - Analysis of the output
 
-HERE
+TODO, make links in overview
 
+#Sparse Coding and Locally Competitive Algorithms
+Field and Olshausen, 1997
+Rozell et al., 2008
+
+![](http://imgur.com/5lU2lV5)
+The idea behind sparse coding is that natural scenes can be decomposed into basic image primitives. A random patch of an image can be represented as a weighted linear sum of a set of basis vectors. There exists an infinite amount of ways to reconstruct the patch (even with random noise). However, the idea of sparse coding is to use as few of these basis vectors to reconstruct the patch. There exists a tradeoff between the sparsity value and reconstruction error, controlled by the free parameter $$\lambda$$.
+
+HERE
 
 # 1. Get your dataset 
 

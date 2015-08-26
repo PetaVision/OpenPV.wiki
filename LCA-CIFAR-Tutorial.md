@@ -14,10 +14,10 @@ All files referenced from this tutorial is available on the [repository](https:/
 
 #Overview
 The topics of this tutorial will cover
-- A quick overview of the algorithm
-- Setting up the run via parameter files
-- Learning a set of basis vectors from the [CIFAR](http://www.cs.toronto.edu/~kriz/cifar.html) dataset
-- Analysis of the output
+- [1.](#Sparse Coding and Locally Competitive Algorithms) A quick overview of the algorithm
+- [2.](#Run Setup) Setting up the run via parameter files
+- [3.](#Learning Basis Vectors) Learning a set of basis vectors from the [CIFAR](http://www.cs.toronto.edu/~kriz/cifar.html) dataset
+- [4.](#Analysis) Analysis of the output
 
 TODO, make links in overview
 
@@ -165,7 +165,7 @@ Run-time flag            |       Description
 
 HERE
     
-#Analyze Run
+#Analysis
 
 PetaVision has tools to review the run in progress and after the experiment is finished.  You will either be looking at files in the outputPath directory or in one of the Checkpoint directories.  This params file and the corresponding analysis tool kit is set up to have you look at the files in the outputPath directory.
 

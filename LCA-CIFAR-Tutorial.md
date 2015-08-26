@@ -52,10 +52,14 @@ This script creates folders named by each dataset, all the images in each datase
 The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/V1CifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top. Change your _cifarInputPath_ to the directory of _mixed_cifar.txt_, as well as a proper _outputPath_ for the model output. The rest of these parameters are already tuned for the file.
 
 To generate an OpenPV friendly parameter file, simply run.
-`lua LCA_Cifar.lua > LCA_CIFAR.generated.params`
+`````````````````
+lua LCA_Cifar.lua > LCA_CIFAR.generated.params
+`````````````````
 
 To view the block diagram of the parameter file, run the draw tool.
-`~/path/to/OpenPV/pv-core/plab/draw LCA_CIFAR.generated.params`
+`````````````````
+~/path/to/OpenPV/pv-core/plab/draw LCA_CIFAR.generated.params
+`````````````````
 
 The visualization of the parameter file should look like so.
 
@@ -136,40 +140,32 @@ For more details on the HyPerConn parameters please read the documentation: [HyP
 
 # Learning Basis Vectors
 
-After generating the OpenPV friendly parameter file
+After generating the OpenPV friendly parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice. For the sake of this tutorial, we will be using the _BasicSystemTest_ executable.
 
-HERE
+There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each. Make sure you have compiled BasicSystemTests in Release mode.
 
-You can do everything from BasicSystemsTest or if you prefer you can check out one of the sandboxes (eg. HyPerHLCA).  Just make sure you add the path to the sandbox to the CMakeLists.txt in the parent directory or PetaVision won't be able to build the executable file (the sandboxes are commented out at the bottom of the file, just scroll down and uncomment them to move on).
+``````````````````````````````
+cd path/to/OpenPV
+mpirun -np 4 PVSystemTests/BasicSystemTest/Release/BasicSystemTest -p demo/V1CifarDemo/input/LCA_Cifar.generated.params -batchwidth 4 -l demo/V1CifarDemo/CifarRun.log
+``````````````````````````````
 
-## 3.2 Start a Screen
-
-Since you'll probably want to be able to use your computer while you are running your
-experiment, we recommend using 'screen'
-
-    screen -S run
-    
-To detach the screen: 'control+a+d'
-To reattach the screen: 'screen -r run'
-
-## 3.3 Run-time arguments
-
-Make sure you are attached to your 'run' screen. I like to navigate to the location 
+The following is a list of run-time arguments that the toolbox accepts.
 
 Run-time flag            |       Description
 -------------------------|--------------------------------------------------------------
 -p [/path/to/pv.params]  | Point PetaVision to your desired params file
 -t [number]              | Declare number of CPU threads PetaVision should use
 -c [/path/to/Checkpoint] | Load weights and activities from the Checkpoint folder listed
--d [number]              | Declare which GPU to use at an index; not essential
+-d [number]              | Declare which GPU to use at an index; not essential, as it is automatically determined
 -l [/path/to/log.txt]    | PetaVision will write out a log file to the path listed
+-batchwidth [number]     | Specifies how to split up nbatch in data parallelism
+-rows [number]           | Specifies the number of rows to split up the model in model parallelism
+-columns [number]        | Specifies the number of columns to split up the model in model parallelism
 
 
-All of these flags combined you'll get a runtime argument that looks similar to this:
-
-    ~/workspace/HyPerHLCA/Release/HyPerHLCA -p ~/workspace/input/params/V1_LCA.params -t 8 -l ~/workspace/output/txt.log
+HERE
     
-# 4. Analyze Run
+#Analyze Run
 
 PetaVision has tools to review the run in progress and after the experiment is finished.  You will either be looking at files in the outputPath directory or in one of the Checkpoint directories.  This params file and the corresponding analysis tool kit is set up to have you look at the files in the outputPath directory.
 

@@ -26,7 +26,8 @@ Field and Olshausen, 1997
 Rozell et al., 2008
 
 ![](http://imgur.com/5lU2lV5)
-The idea behind sparse coding is that natural scenes can be decomposed into basic image primitives. A random patch of an image can be represented as a weighted linear sum of a set of basis vectors. There exists an infinite amount of ways to reconstruct the patch (even with random noise). However, the idea of sparse coding is to use as few of these basis vectors to reconstruct the patch. There exists a tradeoff between the sparsity value and reconstruction error, controlled by the free parameter $$\lambda$$.
+
+The idea behind sparse coding is that natural scenes can be decomposed into basic image primitives. A random patch of an image can be represented as a weighted linear sum of a set of basis vectors. There exists an infinite amount of ways to reconstruct the patch (even with random noise). However, the idea of sparse coding is to use as few of these basis vectors to reconstruct the patch. There exists a tradeoff between the sparsity value and reconstruction error, controlled by the free parameter _lambda_.
 
 HERE
 

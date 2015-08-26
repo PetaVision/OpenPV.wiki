@@ -138,7 +138,7 @@ For more details on the HyPerConn parameters please read the documentation: [HyP
 
 # Learning Basis Vectors
 
-After generating the OpenPV friendly parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice. For the sake of this tutorial, we will be using the _BasicSystemTest_ executable.
+After generating the OpenPV friendly parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice for the sake of this tutorial. We will be using the _BasicSystemTest_ executable.
 
 There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each. Make sure you have compiled BasicSystemTests in Release mode.
 

@@ -143,11 +143,11 @@ For more details on the HyPerConn parameters please read the documentation: [HyP
 
 After generating the OpenPV friendly parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice for the sake of this tutorial. We will be using the _BasicSystemTest_ executable.
 
-There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each. Make sure you have compiled BasicSystemTests in Release mode.
+There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each (total of 32 cores). Make sure you have compiled BasicSystemTests in Release mode.
 
 ``````````````````````````````
 cd path/to/OpenPV
-mpirun -np 4 PVSystemTests/BasicSystemTest/Release/BasicSystemTest -p demo/V1CifarDemo/input/LCA_Cifar.generated.params -batchwidth 4 -l demo/V1CifarDemo/CifarRun.log
+mpirun -np 4 PVSystemTests/BasicSystemTest/Release/BasicSystemTest -p demo/V1CifarDemo/input/LCA_Cifar.generated.params -batchwidth 4 -l demo/V1CifarDemo/CifarRun.log -t 8
 ``````````````````````````````
 
 The following is a list of run-time arguments that the toolbox accepts.

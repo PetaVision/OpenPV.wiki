@@ -159,43 +159,34 @@ Run-time flag            |       Description
 -batchwidth [number]     | Specifies how to split up nbatch in data parallelism
 -rows [number]           | Specifies the number of rows to split up the model in model parallelism
 -columns [number]        | Specifies the number of columns to split up the model in model parallelism
-
-
-HERE
     
 #Analysis
 
 PetaVision has tools to review the run in progress and after the experiment is finished.  You will either be looking at files in the outputPath directory or in one of the Checkpoint directories.  This params file and the corresponding analysis tool kit is set up to have you look at the files in the outputPath directory.
 
-The main type of file you'll be examining are the '.pvp' files.  This is a PetaVision specific binary file type that saves space, can be read using python or matlab/octave, and can easily be loaded into PetaVision.  
-
-## 4.1 outputPath directory files
+The main type of file you'll be examining are the '.pvp' files.  This is a PetaVision specific binary file type that saves space, can be read using python or matlab/octave, and can easily be loaded into PetaVision.
 
 In your output directory you should see the following files:
 
+HERE
+
 File or Folder/           |   Description
 --------------------------|-----------------------------------------------------------------
-`a0_Image.pvp`            | Image layer activity written on Image writeStep frequency
-`a1_Error.pvp`            | Error layer activity written on Error writeStep frequency
-`a2_V1.pvp`               | V1 layer activity written on V1 writeStep frequency
-`a3_Recon.pvp`            | Recon layer activity written on Recon writeStep frequency
+`*.pvp`                   | All groups of the parameter file that has a writestep should be printed to a pvp file.
 `Checkpoints/`            | Contains folders of Checkpoints written on checkpointWriteStepInterval
 `Error_timescales.txt`    | Log of Error layer timescales
 `HyPerCol_timescales.txt` | Log of aggregated Error timescales; adaptive time-step information
-`log.txt`                 | Generated from -l flag; saved stdout 
+`*.log`                   | Generated from -l flag
 `pv.params`               | PetaVision generated params file; removes all the comments; preferred for drawing diagrams
-`timestamps/`             |
-`w1_V1ToError.pvp`        | Weight values written on writeStep frequency
+`timestamps/`             | Files generated from the Movie layer to specify what image was read when
 
 Depending on how long you ran your experiment for and how frequently you set writeStep, the size of your .pvp files can range from kB to gB.  
 
-## 4.2 Checkpoint directory files
+##Checkpoint directory files
 
-Navigate to one of the checkpoints and you'll see there are many more files that are saved than in the outputPath directory.  This is because a Checkpoint includes all the information PetaVision would need to initialize a run including timers, layer potentials and activities, weights, and more.  
+Navigate to one of the checkpoints and you'll see there are many more files that are saved than in the outputPath directory. This is because a Checkpoint includes all the information PetaVision would need to initialize a run including timers, layer potentials and activities, weights, and more. This is to provide a method to continue the run from a checkpoint.
 
-Without going into all of the files, one important file to notice is the V1ToError_W.pvp file. This is the file we will use in the next tutorial for classification.  This file is a snapshot of the weights (dictionary elements) that 
-
-## 4.3 Run automated analysis script
+##Run automated analysis script
 
 You can write your own analysis scripts and should look at the one we are about to use for reference if you want to do that, but for now let's just use it as is.  The script we are working with is called 'analyze_network.m'.  All we have to do is navigate to the outputPath directory and type the following commmand:
 
@@ -204,16 +195,6 @@ You can write your own analysis scripts and should look at the one we are about 
 This script looks in your current directory for pv.params to find the names and properties of the different will analyze the the .pvp files in the root output directory and produce graphical
 outputs in the newly created folder 'Analysis'
 
-## 4.4 [Cloud - AWS] - view the files on your local machine
-
-One extra step for AWS users: scp the files from the AWS instance to your local machine to view.
-
-    $ scp -r ec2-user@[000.000.000.000]:/home/ec2-user/mountData/V1_LCA/output/Analysis .
-
-# 5. Experiment with Parameters
-
-Now is your chance to explore and experiment some with the different parameters.  Maybe you want to reduce the displayPeriod, modify the threshold, or change the learning rate of your connections.  Perhaps you want to use a totally different dataset.  If you move to a different dataset, make sure to modify the dimensions of the layers to match the appropriate [scale factor](https://github.com/PetaVision/wiki/Scale-Factor).
-
-# 6. Comments / Questions?
+#Comments / Questions?
 
 I hope you found this tutorial helpful. If you identify any errors and opportunities for improvement to this tutorial, please submit an [Issue](https://github.com/PetaVision/issues/new) on GitHub with the tag "V1_LCA_tutorial" in the subject line.

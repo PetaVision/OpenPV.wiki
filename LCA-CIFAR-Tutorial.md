@@ -114,7 +114,7 @@ Layer Class               |  "Name"      |  Phase
 
 For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerLayer.html#member-group)
 
-###Connections
+###HyPerConn
         
 The connections connect neurons to other neurons in different layers. Similar to layers, connections are all subclassed from their base class HyPerConn. Connections are where the 'learning' of an artificial neural network happens.
 

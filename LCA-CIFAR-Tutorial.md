@@ -15,7 +15,7 @@ All files referenced from this tutorial is available on the [repository](https:/
 #Overview
 The topics of this tutorial will cover
 - A quick overview of the algorithm
-- The parameter file that implements the algorithm
+- Setting up the run via parameter files
 - Learning a set of basis vectors from the [CIFAR](http://www.cs.toronto.edu/~kriz/cifar.html) dataset
 - Analysis of the output
 
@@ -31,8 +31,35 @@ The idea behind sparse coding is that natural scenes can be decomposed into basi
 
 Locally Competitive Algorithms (Rozell et al., 2008) is a dynamical sparse solver. The big advantage of such a model is that all computations are local, allowing for the algorithm to be massively parallelizable. Here, the residual is the difference between the input and the reconstruction. This in turn drives the thresholded activations _u_, changing the reconstruction to better match the input. These dynamics converge to create a sparse representation of the input.
 
-#The parameter file
-The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/V1CifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top.
+#Run Setup
+First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal
+
+````````````````````````````
+$ cd ~/mountData
+$ mkdir dataset
+$ cd dataset
+$ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
+$ tar -zxvf cifar-10-matlab.tar.gz
+````````````````````````````
+
+You can write your own script to extract and organize the CIFAR images, or you can use the one we're already prepared called extractImagesOctave.m. The script is located in the OpenPV repo: pv-core/mlab/HyPerLCA/extractImagesOctave.m
+
+Navigate to where you unzipped the cifar-10-matlab.tar.gz file and extract the images in octave:
+
+`````````````````````````````
+$ cd ~/mountData/dataset/cifar-10-batches-mat/
+$ octave
+> addpath('~/path/to/OpenPV/pv-core/mlab/HyPerLCA/')
+> extractCIFAR
+`````````````````````````````
+
+This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called mixed_cifar.txt.
+
+The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/V1CifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top. Change your 
+
+
+
+
 
 To generate an OpenPV friendly parameter file, simply run.
 `lua LCA_Cifar.lua > LCA_CIFAR.generated.params`
@@ -44,9 +71,11 @@ The visualization of the parameter file should look like so.
 
 ![](http://i.imgur.com/fkueD2Z.png)
 
+Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Image`. `Image` passes its values using a 1-to-1 connection to `Error` via the solid green arrow, meaning the dimensions of `Error` match the dimensions of `Image`.  `Error` receives a sparsely reconstructed image from the `V1` that matches the same dimensions as `Image` via the solid red arrow called in the params file `V1ToError`. This solid red arrow is the connection we are most concerned about since it is the one that will be updated during training.  `Error` sends its values to `V1` by a transpose (indicated by the dashed green arrow) of the `V1ToError` connection. The reason for using the transpose of the connection is to allow learning based on the error of the corresponding image patch reconstructions.  Finally, `V1` sends its sparse reconstruction to `Recon` which is the same dimensions as `Image` using a clone of `V1ToError` connection. The values passed by `V1` to `Recon` are identical to the values `V1` passes to `Error`, the only difference is how the values are received and subsequently used. 
+
 HERE
 
-[CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html)
+
 
     
 # 2. The Params File
@@ -59,7 +88,6 @@ The following picture is a simplified graphical representation of the params fil
 
 ![V1-LCA](https://github.com/PetaVision/OpenPV/blob/master/pv-core/docs/tutorial/basic/V1_LCA_simple.png?raw=true)
 
-Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Image`. `Image` passes its values using a 1-to-1 connection to `Error` via the solid green arrow, meaning the dimensions of `Error` match the dimensions of `Image`.  `Error` receives a sparsely reconstructed image from the `V1` that matches the same dimensions as `Image` via the solid red arrow called in the params file `V1ToError`. This solid red arrow is the connection we are most concerned about since it is the one that will be updated during training.  `Error` sends its values to `V1` by a transpose (indicated by the dashed green arrow) of the `V1ToError` connection. The reason for using the transpose of the connection is to allow learning based on the error of the corresponding image patch reconstructions.  Finally, `V1` sends its sparse reconstruction to `Recon` which is the same dimensions as `Image` using a clone of `V1ToError` connection. The values passed by `V1` to `Recon` are identical to the values `V1` passes to `Error`, the only difference is how the values are received and subsequently used. 
 
 ## 2.1. Find your params file: `V1_LCA.params`    
     

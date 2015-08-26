@@ -33,6 +33,8 @@ Locally Competitive Algorithms (Rozell et al., 2008) is a dynamical sparse solve
 First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal to get the dataset.
 
 ````````````````````````````
+$ cd ~/path/to/OpenPV/demo/V1CifarDemo
+$ mkdir dataset
 $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
 $ tar -zxvf cifar-10-matlab.tar.gz
 ````````````````````````````
@@ -40,6 +42,7 @@ $ tar -zxvf cifar-10-matlab.tar.gz
 You can write your own script to extract and organize the CIFAR images, or you can use the one we're already prepared called extractImagesOctave.m. The script is located in the OpenPV repo: pv-core/mlab/HyPerLCA/extractImagesOctave.m
 
 `````````````````````````````
+$ cd cifar-10-batches-mat
 $ octave
 > addpath('~/path/to/OpenPV/pv-core/mlab/HyPerLCA/')
 > extractCIFAR

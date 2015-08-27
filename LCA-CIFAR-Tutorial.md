@@ -19,7 +19,7 @@ The topics of this tutorial will cover
 - [3.](#learning-basis-vectors) Learning a set of basis vectors from the [CIFAR](http://www.cs.toronto.edu/~kriz/cifar.html) dataset
 - [4.](#analysis) Analysis of the output
 
-#Sparse Coding and Locally Competitive Algorithms
+# 1. Sparse Coding and Locally Competitive Algorithms
 
 ![](http://imgur.com/5lU2lV5.png)
 
@@ -29,7 +29,7 @@ The idea behind sparse coding is that natural scenes can be decomposed into basi
 
 Locally Competitive Algorithms (Rozell et al., 2008) is a dynamical sparse solver. The big advantage of such a model is that all computations are local, allowing for the algorithm to be massively parallelizable. Here, the residual is the difference between the input and the reconstruction. This in turn drives the thresholded activations _u_, changing the reconstruction to better match the input. These dynamics converge to create a sparse representation of the input.
 
-#Run Setup
+# 2. Run Setup
 First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal to get the dataset.
 
 ````````````````````````````bash
@@ -64,14 +64,14 @@ To view the block diagram of the parameter file, run the draw tool.
 
 The visualization of the parameter file should look like so.
 
-![](http://i.imgur.com/fkueD2Z.png)
+![](http://i.imgur.com/EN06Oy4.png)
 
-Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Input`. `Input` scales its values to `InputScaled`, which then passes its values to `InputScaledError_V1` on the positive channel, specified by the dotted green arrow, where the dotted specifies that the values are simply copied over.  `InputScaledError_V1` receives a reconstructed image from the `V1` on the negative channel, specified by the red arrow. The bold arrow specifies that the connection is plastic, or that we will be applying a Hebbian learning rule to update the weights. `InputScaledError_V1` sends its values to `V1` via a transpose (indicated by the dashed arrow). Finally, `V1` sends a copy of its reconstruction to InputScaledRecon_V1 so that we can view what is being reconstructed. Connections with the same numbers on the diagram specify the same sets of weights, either transposed or cloned.
+Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Input`. `Input` scales its values to `InputScaled`, which then passes its values to `InputError_V1` on the positive channel, specified by the dotted green arrow, where the dotted specifies that the values are simply copied over.  `InputError_V1` receives a reconstructed image from the `V1` on the negative channel, specified by the red arrow. The bold arrow specifies that the connection is plastic, or that we will be applying a Hebbian learning rule to update the weights. `InputError_V1` sends its values to `V1` via a transpose (indicated by the dashed arrow). Finally, `V1` sends a copy of its reconstruction to InputScaledRecon_V1 so that we can view what is being reconstructed. Connections with the same numbers on the diagram specify the same sets of weights, either transposed or cloned.
 
-##Parameter files
+## 2.1 Parameter files
 Most parameters of the model are abstracted out in the lua file to help readability. The generated parameter file will be verbose, and contains 3 important categories: 1) column, 2) layers, and 3) connections to simulate a cortical column, with neurons and axons/dendrites in the brain. This section is optional, and goes into details of various parameters of the generated parameter file.
 
-###HyPerCol
+### 2.1.1 HyPerCol
 
 The column is what holds the whole experiment and all the layers are proportional to the column. The column sets up a bunch of key experiment details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters (relevant when using a normalized error layer, but we'll get to that soon enough). All of these parameters are fairly clearly identified but lets look at a few of the very important ones:
 
@@ -88,7 +88,7 @@ HyPerCol Parameter    |  Description
 
 For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerCol.html#member-group)
 
-###HyPerLayer
+### 2.1.2 HyPerLayer
 
 The layers are where the neurons are contained and their dynamics described. You can set up a layers that convolve inputs, have self-self interactions, or even just copy the layer properties or activities of one layer to another and more. All layers are subclassed from HyPerLayer and you can read about their individual properties by following some of the doxygen documentation.
 
@@ -117,7 +117,7 @@ Layer Class               |  "Name"      |  Phase
 
 For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerLayer.html#member-group)
 
-###HyPerConn
+### 2.1.3 HyPerConn
         
 The connections connect neurons to other neurons in different layers. Similar to layers, connections are all subclassed from their base class HyPerConn. Connections are where the 'learning' of an artificial neural network happens.
 
@@ -139,7 +139,7 @@ Connection Class    |  "Name"          |   Description
 
 For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerConn.html#member-group)
 
-# Learning Basis Vectors
+# 3. Learning Basis Vectors
 
 After generating the OpenPV friendly parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice for the sake of this tutorial. We will be using the _BasicSystemTest_ executable.
 
@@ -163,7 +163,7 @@ Run-time flag            |       Description
 -rows [number]           | Specifies the number of rows to split up the model in model parallelism
 -columns [number]        | Specifies the number of columns to split up the model in model parallelism
     
-#Analysis
+# 4. Analysis
 
 PetaVision has tools to review the run in progress and after the experiment is finished.  You will either be looking at files in the outputPath directory or in one of the Checkpoint directories.  This params file and the corresponding analysis tool kit is set up to have you look at the files in the outputPath directory.
 
@@ -182,11 +182,9 @@ File or Folder/           |   Description
 
 Depending on how long you ran your experiment for and how frequently you set writeStep, the size of your .pvp files can range from kB to gB.  
 
-##Checkpoint directory files
-
 Navigate to one of the checkpoints, and you will see a subdirectory structure similar to the output director. Located in this folder is saved state information of the simulation run, allowing users to continue a run from a checkpoint using the -c flag in the command line arguments. Furthermore, timers.txt shows useful timing information to see where the computational bottleneck is.
 
-##Analysis
+## 4.1 Reading PVP Files
 
 We provide basic tools for reading various types of .pvp files in both Matlab/Octave and Python. In this tutorial, we will be using the octave tools for analysis. As a simple analysis case, lets view the original image and reconstruction. First off, we would like to add the utilities path to your octave path. The easiest way to do this is to append it to your .octaverc.
 ````````````````bash
@@ -201,8 +199,8 @@ octave
 
 Next, lets read the original image and reconstruction pvp files.
 ````````````````matlab
-[inputData, inputHdr] = readpvpfile('Input.pvp');
-[reconData, reconHdr] = readpvpfile('InputScaledRecon_V1');
+[inputData, inputHdr] = readpvpfile('InputScaled.pvp');
+[reconData, reconHdr] = readpvpfile('InputRecon_V1');
 ````````````````
 
 If we take a look at the header, we can find various information about the file that is useful for analysis scripts.
@@ -262,17 +260,24 @@ imshow(reconImage);
 
 As you should be able to see, the reconstruction looks similar to the original image, but since we only took the 10th image into the model, the error is quite high.
 
-##Run automated analysis script
+## 4.2 Run automated analysis script
 
-There exists an automated analysis scripted located in _~/path/to/OpenPV/mlab/util/analyze_network.m_. To run the script, navigate to an inner output directory and run the script:
+There exists an automated analysis scripted located in _~/path/to/OpenPV/demo/LCACifarDemo/scripts/analysis.m_. To run the script,:
 
 ```````````````bash
-cd ~/path/to/OpenPV/demo/LCACifarDemo/batchsweep_00
-octave ~/path/to/OpenPV/pv-core/mlab/util/analyze_network.m
+cd ~/path/to/OpenPV/demo/LCACifarDemo/scripts/
+octave analysis.m
 ```````````````
 
-This script looks in your current directory for pv.params to find the names and properties of the different will analyze the the .pvp files in the root output directory and produce graphical
-outputs in the newly created folder 'Analysis'
+This script will create several directories in the output folder specified at the top of the script. The script is set up to write to ~/path/to/OpenPV/demo/LCACifar/output/batchsweep_00/.
+
+Analysis Folder           |   Description
+--------------------------|-----------------------------------------------------------------
+nonSparse                 | Shows the reconstruction error in RMS, or std(error)/l2norm(input)
+Sparse                    | Shows sparsity values of V1
+weights_movie             | Shows learned weights
+Recons                    | Shows the original image on top and the reconstructed image on bottom
+
 
 #Comments / Questions?
 

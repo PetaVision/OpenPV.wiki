@@ -23,7 +23,7 @@ The topics of this tutorial will cover
 
 ![](http://imgur.com/5lU2lV5.png)
 
-The idea behind sparse coding is that natural scenes can be decomposed into basic image primitives (Field and Olshausen, 1997). A random patch of an image can be represented as a weighted (_T(u)_) linear sum of a set of basis vectors (ɸ). There exists an infinite amount of ways to reconstruct the patch (even with random noise). However, the idea of sparse coding is to use as few of these basis vectors to reconstruct the patch. There exists a tradeoff between the sparsity value and reconstruction error, controlled by the free parameter λ. Minimizing the energy function with respect to ɸ, or the basis vectors, learns correlations within the data. In the case of images, these correlations end up being Gabor-like edge detector filters or shading elements (in the case of non-whitened inputs).
+The idea behind sparse coding is that natural scenes can be decomposed into basic image primitives (Field and Olshausen, 1997). A random patch of an image can be represented as a weighted (_T(u)_) linear sum of a set of basis vectors (ɸ). There exists an infinite amount of ways to reconstruct the patch (even with random noise). However, sparse coding restricts the network to use as few of these basis vectors to reconstruct the patch. There exists a tradeoff between the sparsity value and reconstruction error, controlled by the free parameter λ. Minimizing the energy function with respect to ɸ, or the basis vectors, learns correlations within the data. In the case of images, these correlations end up being Gabor-like edge detector filters or shading elements (in the case of non-whitened inputs).
 
 ![](http://i.imgur.com/x3kGwGW.png)
 

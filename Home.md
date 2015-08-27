@@ -15,4 +15,4 @@ To install PetaVision on your machine, use one of the following instructions for
     - [OSX Installation](http://petavision.github.io/doxygen/md_src_install_osx.html)
     - [Ubuntu Installation](http://petavision.github.io/doxygen/md_src_install_ubuntu.html)
 
-Once you have a running instance hop over to our [V1_LCA Tutorial](https://github.com/PetaVision/OpenPV/wiki/V1-LCA-Tutorial) to play with some data and get a feel for how to train a network with PetaVision.
+Once you have a running instance hop over to our [LCA Tutorial](https://github.com/PetaVision/OpenPV/wiki/LCA-CIFAR-Tutorial) to play with some data and get a feel for how to train a network with PetaVision.

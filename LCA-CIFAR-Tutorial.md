@@ -281,4 +281,4 @@ Recons                    | Shows the original image on top and the reconstructe
 
 #Comments / Questions?
 
-I hope you found this tutorial helpful. If you identify any errors and opportunities for improvement to this tutorial, please submit an [Issue](https://github.com/PetaVision/issues/new) on GitHub with the tag "V1_LCA_tutorial" in the subject line.
+I hope you found this tutorial helpful. If you identify any errors and opportunities for improvement to this tutorial, please submit an [Issue](https://github.com/PetaVision/issues/new) on GitHub.

@@ -200,60 +200,60 @@ octave
 ````````````````
 
 Next, lets read the original image and reconstruction pvp files.
-````````````````
-> [inputData, inputHdr] = readpvpfile('Input.pvp');
-> [reconData, reconHdr] = readpvpfile('InputScaledRecon_V1');
+````````````````matlab
+[inputData, inputHdr] = readpvpfile('Input.pvp');
+[reconData, reconHdr] = readpvpfile('InputScaledRecon_V1');
 ````````````````
 
 If we take a look at the header, we can find various information about the file that is useful for analysis scripts.
 ````````````````
-> inputHdr
-inputHdr =
-  scalar structure containing the fields:
-    headersize =  80
-    numparams =  20
-    filetype =  4
-    nx =  32
-    ny =  32
-    nf =  3
-    numrecords =  1
-    recordsize =  3072
-    datasize =  4
-    datatype =  3
-    nxprocs =  1
-    nyprocs =  1
-    nxGlobal =  32
-    nyGlobal =  32
-    kx0 = 0
-    ky0 = 0
-    nbatch =  8
-    nbands =  72
-    time = 0
+inputHdr
+% inputHdr =
+%  scalar structure containing the fields:
+%    headersize =  80
+%    numparams =  20
+%    filetype =  4
+%    nx =  32
+%    ny =  32
+%    nf =  3
+%    numrecords =  1
+%    recordsize =  3072
+%    datasize =  4
+%    datatype =  3
+%    nxprocs =  1
+%    nyprocs =  1
+%    nxGlobal =  32
+%    nyGlobal =  32
+%    kx0 = 0
+%    ky0 = 0
+%    nbatch =  8
+%    nbands =  72
+%    time = 0
 ````````````````
 
 Note that your header may look a little different, specifically, your nbands (number of frames) may be bigger or smaller than that shown here, depending on how far along your run has gotten. Lets take a look at the data structure.
 
-`````````````````
-> size(inputData)
-ans =
-   72    1
-> inputData{10}.time
-ans =  8000
-> size(inputData{10}.values)
-ans =
-   32   32    3
+`````````````````matlab
+size(inputData)
+% ans =
+%   72    1
+inputData{10}.time
+% ans =  8000
+size(inputData{10}.values)
+% ans =
+%   32   32    3
 ````````````````
 
 As you can see, inputData contains a cell array of the number of total frames. Each element contains a timestamp and the data. Note how the size of the data structure matches that of the header. Lets see what the images look like.
 
-````````````````octave
-# Extract and flip image, as PV stores values as [x, y, f], and matlab is expecting [y, x, f]
+````````````````matlab
+% Extract and flip image, as PV stores values as [x, y, f], and matlab is expecting [y, x, f]
 inputImage = permute(inputData{10}.values, [2, 1, 3]);
 reconImage = permute(reconData{10}.values, [2, 1, 3]);
-# Scale images to be between 0 and 1
+% Scale images to be between 0 and 1
 inputImage = (inputImage - min(inputImage(:)))/(max(inputImage(:))-min(inputImage(:)));
 reconImage = (reconImage - min(reconImage(:)))/(max(reconImage(:))-min(reconImage(:)));
-#Print images
+%Print images
 figure;
 imshow(inputImage);
 figure;

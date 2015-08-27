@@ -14,10 +14,10 @@ All files referenced from this tutorial is available on the [repository](https:/
 
 #Overview
 The topics of this tutorial will cover
-- [1.](#sparse-coding-and-locally-competitive-algorithms) A quick overview of the algorithm
-- [2.](#run-setup) Setting up the run via parameter files
-- [3.](#learning-basis-vectors) Learning a set of basis vectors from the [CIFAR](http://www.cs.toronto.edu/~kriz/cifar.html) dataset
-- [4.](#analysis) Analysis of the output
+- [1.](#1-sparse-coding-and-locally-competitive-algorithms) A quick overview of the algorithm
+- [2.](#2-run-setup) Setting up the run via parameter files
+- [3.](#3-learning-basis-vectors) Learning a set of basis vectors from the [CIFAR](http://www.cs.toronto.edu/~kriz/cifar.html) dataset
+- [4.](#4-analysis) Analysis of the output
 
 # 1. Sparse Coding and Locally Competitive Algorithms
 

@@ -281,4 +281,4 @@ Recons                    | Shows the original image on top and the reconstructe
 
 #Comments / Questions?
 
-I hope you found this tutorial helpful. If you identify any errors and opportunities for improvement to this tutorial, please submit an [Issue](https://github.com/PetaVision/issues/new) on GitHub.
+I hope you found this tutorial helpful. If you identify any errors and opportunities for improvement to this tutorial, please submit an [Issue](https://github.com/PetaVision/OpenPV/issues) on GitHub.

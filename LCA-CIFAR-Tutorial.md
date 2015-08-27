@@ -200,7 +200,7 @@ octave
 Next, lets read the original image and reconstruction pvp files.
 ````````````````matlab
 [inputData, inputHdr] = readpvpfile('InputScaled.pvp');
-[reconData, reconHdr] = readpvpfile('InputRecon_V1');
+[reconData, reconHdr] = readpvpfile('InputRecon_V1.pvp');
 ````````````````
 
 If we take a look at the header, we can find various information about the file that is useful for analysis scripts.

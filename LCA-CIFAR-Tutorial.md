@@ -206,7 +206,7 @@ Next, lets read the original image and reconstruction pvp files.
 ````````````````
 
 If we take a look at the header, we can find various information about the file that is useful for analysis scripts.
-````````````````
+````````````````matlab
 inputHdr
 % inputHdr =
 %  scalar structure containing the fields:

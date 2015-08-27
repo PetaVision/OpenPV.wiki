@@ -50,7 +50,7 @@ $ octave
 
 This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.
 
-The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/LCACifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top, with documentation on what each parameter does. Change your _cifarInputPath_ to the directory of _mixed_cifar.txt_. The rest of these parameters are already tuned for this tutorial.
+The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/LCACifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
 
 To generate an OpenPV friendly parameter file, simply run.
 `````````````````bash

@@ -1,5 +1,5 @@
 #Introduction
-This basic tutorial will walk you through implementing our modified LCA algorithm, described by Christopher Rozell et al. via [Locally Competitive Algorithms for Sparse Approximations](http://www.ece.rice.edu/~dhj/rozell_icip2007.pdf). For a quick introduction to OpenPV, please take a look at this guided tour:
+This basic tutorial will walk you through implementing our modified LCA algorithm in OpenPV. You will learn a set of basis vectors from the CIFAR dataset, and run analysis code on the output of the simulation. For a quick introduction to OpenPV, please take a look at this guided tour:
 
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=nQCWrjSrKXg
 " target="_blank"><img src="http://img.youtube.com/vi/nQCWrjSrKXg/0.jpg" 

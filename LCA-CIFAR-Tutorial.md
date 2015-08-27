@@ -10,7 +10,7 @@ This tutorial assumes you have OpenPV and all dependencies downloaded and compil
 - [Ubuntu Installation](http://petavision.github.io/doxygen/md_src_install_osx.html)
 - [OSX Installation](http://petavision.github.io/doxygen/md_src_install_ubuntu.html)
 
-All files referenced from this tutorial is available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/demo/V1CifarDemo).
+All files referenced from this tutorial is available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/demo/LCACifarDemo).
 
 #Overview
 The topics of this tutorial will cover
@@ -32,8 +32,8 @@ Locally Competitive Algorithms (Rozell et al., 2008) is a dynamical sparse solve
 #Run Setup
 First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal to get the dataset.
 
-````````````````````````````
-$ cd ~/path/to/OpenPV/demo/V1CifarDemo
+````````````````````````````bash
+$ cd ~/path/to/OpenPV/demo/LCACifarDemo
 $ mkdir dataset
 $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
 $ tar -zxvf cifar-10-matlab.tar.gz
@@ -41,7 +41,7 @@ $ tar -zxvf cifar-10-matlab.tar.gz
 
 You can write your own script to extract and organize the CIFAR images, or you can use the one we're already prepared called extractImagesOctave.m. The script is located in the OpenPV repo: pv-core/mlab/HyPerLCA/extractImagesOctave.m
 
-`````````````````````````````
+`````````````````````````````bash
 $ cd cifar-10-batches-mat
 $ octave
 > addpath('~/path/to/OpenPV/pv-core/mlab/HyPerLCA/')
@@ -50,15 +50,15 @@ $ octave
 
 This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.
 
-The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/V1CifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top. Change your _cifarInputPath_ to the directory of _mixed_cifar.txt_, as well as a proper _outputPath_ for the model output. The rest of these parameters are already tuned for the file.
+The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/LCACifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top. Change your _cifarInputPath_ to the directory of _mixed_cifar.txt_, as well as a proper _outputPath_ for the model output. The rest of these parameters are already tuned for the file.
 
 To generate an OpenPV friendly parameter file, simply run.
-`````````````````
+`````````````````bash
 lua LCA_Cifar.lua > LCA_CIFAR.generated.params
 `````````````````
 
 To view the block diagram of the parameter file, run the draw tool.
-`````````````````
+`````````````````bash
 ~/path/to/OpenPV/pv-core/plab/draw LCA_CIFAR.generated.params
 `````````````````
 
@@ -145,9 +145,9 @@ After generating the OpenPV friendly parameter file, we can now start the run. W
 
 There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each (total of 32 cores). Make sure you have compiled BasicSystemTests in Release mode.
 
-``````````````````````````````
+``````````````````````````````bash
 cd path/to/OpenPV
-mpirun -np 4 PVSystemTests/BasicSystemTest/Release/BasicSystemTest -p demo/V1CifarDemo/input/LCA_Cifar.generated.params -batchwidth 4 -l demo/V1CifarDemo/CifarRun.log -t 8
+mpirun -np 4 PVSystemTests/BasicSystemTest/Release/BasicSystemTest -p demo/LCACifarDemo/input/LCA_Cifar.generated.params -batchwidth 4 -l demo/LCACifarDemo/CifarRun.log -t 8
 ``````````````````````````````
 
 The following is a list of run-time arguments that the toolbox accepts.
@@ -169,31 +169,107 @@ PetaVision has tools to review the run in progress and after the experiment is f
 
 The main type of file you'll be examining are the '.pvp' files.  This is a PetaVision specific binary file type that saves space, can be read using python or matlab/octave, and can easily be loaded into PetaVision.
 
-In your output directory you should see the following files:
-
-HERE
+In your output directory you should see a list of directories and a checkpoint folder. Here, each batch MPI process will write to its own output directory. In an individual folder, you will find the following files:
 
 File or Folder/           |   Description
 --------------------------|-----------------------------------------------------------------
 `*.pvp`                   | All groups of the parameter file that has a writestep should be printed to a pvp file.
-`Checkpoints/`            | Contains folders of Checkpoints written on checkpointWriteStepInterval
-`Error_timescales.txt`    | Log of Error layer timescales
-`HyPerCol_timescales.txt` | Log of aggregated Error timescales; adaptive time-step information
+`*_timescales.txt`        | Log of Error layer timescales
 `*.log`                   | Generated from -l flag
 `pv.params`               | PetaVision generated params file; removes all the comments; preferred for drawing diagrams
+`pv.params.lua`           | PetaVision generated base lua file.
 `timestamps/`             | Files generated from the Movie layer to specify what image was read when
 
 Depending on how long you ran your experiment for and how frequently you set writeStep, the size of your .pvp files can range from kB to gB.  
 
 ##Checkpoint directory files
 
-Navigate to one of the checkpoints and you'll see there are many more files that are saved than in the outputPath directory. This is because a Checkpoint includes all the information PetaVision would need to initialize a run including timers, layer potentials and activities, weights, and more. This is to provide a method to continue the run from a checkpoint.
+Navigate to one of the checkpoints, and you will see a subdirectory structure similar to the output director. Located in this folder is saved state information of the simulation run, allowing users to continue a run from a checkpoint using the -c flag in the command line arguments. Furthermore, timers.txt shows useful timing information to see where the computational bottleneck is.
+
+##Analysis
+
+We provide basic tools for reading various types of .pvp files in both Matlab/Octave and Python. In this tutorial, we will be using the octave tools for analysis. As a simple analysis case, lets view the original image and reconstruction. First off, we would like to add the utilities path to your octave path. The easiest way to do this is to append it to your .octaverc.
+````````````````bash
+echo "addpath('~/path/to/OpenPV/pv-core/mlab/util/')" >> ~/.octaverc
+````````````````
+
+Next, navigate to your output folder.
+````````````````bash
+cd ~/path/to/OpenPV/demo/LCACifarDemo/output/batchsweep_00
+octave
+````````````````
+
+Next, lets read the original image and reconstruction pvp files.
+````````````````
+> [inputData, inputHdr] = readpvpfile('Input.pvp');
+> [reconData, reconHdr] = readpvpfile('InputScaledRecon_V1');
+````````````````
+
+If we take a look at the header, we can find various information about the file that is useful for analysis scripts.
+````````````````
+> inputHdr
+inputHdr =
+  scalar structure containing the fields:
+    headersize =  80
+    numparams =  20
+    filetype =  4
+    nx =  32
+    ny =  32
+    nf =  3
+    numrecords =  1
+    recordsize =  3072
+    datasize =  4
+    datatype =  3
+    nxprocs =  1
+    nyprocs =  1
+    nxGlobal =  32
+    nyGlobal =  32
+    kx0 = 0
+    ky0 = 0
+    nbatch =  8
+    nbands =  72
+    time = 0
+````````````````
+
+Note that your header may look a little different, specifically, your nbands (number of frames) may be bigger or smaller than that shown here, depending on how far along your run has gotten. Lets take a look at the data structure.
+
+`````````````````
+> size(inputData)
+ans =
+   72    1
+> inputData{10}.time
+ans =  8000
+> size(inputData{10}.values)
+ans =
+   32   32    3
+````````````````
+
+As you can see, inputData contains a cell array of the number of total frames. Each element contains a timestamp and the data. Note how the size of the data structure matches that of the header. Lets see what the images look like.
+
+````````````````
+# Extract and flip image, as PV stores values as [x, y, f], and matlab is expecting [y, x, f]
+inputImage = permute(inputData{10}.values, [2, 1, 3]);
+reconImage = permute(reconData{10}.values, [2, 1, 3]);
+# Scale images to be between 0 and 1
+inputImage = (inputImage - min(inputImage(:)))/(max(inputImage(:))-min(inputImage(:)));
+reconImage = (reconImage - min(reconImage(:)))/(max(reconImage(:))-min(reconImage(:)));
+#Print images
+figure;
+imshow(inputImage);
+figure
+imshow(reconImage);
+````````````````
+
+As you should be able to see, the reconstruction looks similar to the original image, but since we only took the 10th image into the model, the error is quite high.
 
 ##Run automated analysis script
 
-You can write your own analysis scripts and should look at the one we are about to use for reference if you want to do that, but for now let's just use it as is.  The script we are working with is called 'analyze_network.m'.  All we have to do is navigate to the outputPath directory and type the following commmand:
+There exists an automated analysis scripted located in _~/path/to/OpenPV/mlab/util/analyze_network.m_. To run the script, navigate to an inner output directory and run the script:
 
-    octave ~/path/to/PetaVision/mlab/util/analyze_network.m
+```````````````bash
+cd ~/path/to/OpenPV/demo/LCACifarDemo/batchsweep_00
+octave ~/path/to/OpenPV/pv-core/mlab/util/analyze_network.m
+```````````````
 
 This script looks in your current directory for pv.params to find the names and properties of the different will analyze the the .pvp files in the root output directory and produce graphical
 outputs in the newly created folder 'Analysis'

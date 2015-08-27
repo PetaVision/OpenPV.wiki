@@ -73,7 +73,7 @@ Most parameters of the model are abstracted out in the lua file to help readabil
 
 ### 2.1.1 HyPerCol
 
-The column is what holds the whole experiment and all the layers are proportional to the column. The column sets up a bunch of key experiment details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters (relevant when using a normalized error layer, but we'll get to that soon enough). All of these parameters are fairly clearly identified but lets look at a few of the very important ones:
+The column is the outermost wrapper of the simulation; all the layers are proportional to the column. The column sets up a bunch of key simulation details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters (relevant when using a normalized error layer, but we'll get to that soon enough). All of these parameters are fairly clearly identified but lets look at a few of the very important ones:
 
 HyPerCol Parameter    |  Description
 ----------------------|--------------------------------------------------------------------
@@ -90,23 +90,23 @@ For more details on the HyPerCol please read the documentation: [HyPerCol Parame
 
 ### 2.1.2 HyPerLayer
 
-The layers are where the neurons are contained and their dynamics described. You can set up a layers that convolve inputs, have self-self interactions, or even just copy the layer properties or activities of one layer to another and more. All layers are subclassed from HyPerLayer and you can read about their individual properties by following some of the doxygen documentation.
+The layers are where the neurons are contained and their dynamics described. You can set up a layers that convolve inputs, have self-self interactions, or even just copy the layer properties or activities of one layer to another and more. All layers are subclassed from HyPerLayer and you can read about their individual properties by following some of the Doxygen documentation.
 
 Some important parameters to notice are nxScale, nyScale and nf since they set up physical dimensions of the layer. phase and displayPeriod describe some of the temporal dynamics of the layer.  Most layers have their own unique properties that you can explore further on your own.  For now this is a good snapshot. The table below summarizes the types of layers we use and roles in this experiment:
         
-Layer Class               |   "Name"   |  Description
---------------------------|------------|------------------------------------------------
-`Movie`                   | `"Image"`  | loads image from imageListPath
-`ANNNormalizedErrorLayer` | `"Error"`  | computes residual error between Image and V1
-`HyPerLCALayer`           | `"V1"`     | makes a sparse representation of Image using LCA
-`ANNLayer`                | `"Recon"`  | output for visualization
+Layer Class               |   "Name"           |  Description
+--------------------------|--------------------|------------------------------------------------
+`Movie`                   | `"Input"`          | loads image from imageListPath
+`ANNNormalizedErrorLayer` | `"InputError_V1"`  | computes residual error between Image and V1
+`HyPerLCALayer`           | `"V1"`             | makes a sparse representation of Image using LCA
+`ANNLayer`                | `"InputRecon_V1"`  | output for visualization
 
 
-Let's look more closely at some more of the layer parameters: displayPeriod, writeStep,  triggerFlag, and phase. Movie has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to Movie, you can change the writeStep for "Recon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
+Let's look more closely at some more of the layer parameters: displayPeriod, writeStep, triggerFlag, and phase. Movie has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to Movie, you can change the writeStep for "Recon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
 
-While writeStep has to do with how frequently PetaVision outputs to the .pvp file (this is the unique binary format used for PetaVision), the triggerFlag in more in with the dynamics of the layers.  Notice only the "Recon" layer has a trigger flag and that the triggerLayerName = "Image".  This means that PetaVision will only process the convolution of the "Recon" after a new image is shown.  
+While writeStep has to do with how frequently PetaVision outputs to the .pvp file (this is the unique binary format used for PetaVision), the triggerFlag in more in with the dynamics of the layers.  Notice only the "Recon" layer has a trigger flag and that the triggerLayerName = "Input".  This means that PetaVision will only process the convolution of the reconstruction after a new image is shown.  
 
-But don't we want it to make the convolution using the sparse representation found at the end of the displayPeriod?  Keen observation. This is where phase comes in. Phase determines the order of layers to update at a given timestep.  To get the Recon from V1 before the new image makes its way to V1 and starts changing the sparse representation, we set phases as follows: 
+Normally, we would like to view the reconstruction after converging on a sparse approximation. This is where phase comes in. Phase determines the order of layers to update at a given timestep. To get the Recon from V1 before the new image makes its way to V1 and starts changing the sparse representation, we set phases as follows: 
 
 Layer Class               |  "Name"      |  Phase
 --------------------------|--------------|------------
@@ -121,9 +121,9 @@ For more details on the HyPerLayer parameters please read the documentation: [Hy
         
 The connections connect neurons to other neurons in different layers. Similar to layers, connections are all subclassed from their base class HyPerConn. Connections are where the 'learning' of an artificial neural network happens.
 
-Connections in PetaVision are always described in terms of their pre and postLayerName, their channel code, and their patch size (or receptive field). Some connection parameters are inherited from another connection such as patch size for a TransposeConn or CloneKernelConn from the originalConnName.  We use a naming convention of `[PreLayerName]To[PostLayerName]` but it is not required if you explicitly define the pre and post layer. 
+Connections in PetaVision are always described in terms of their pre and postLayerName, their channel code, and their patch size (or receptive field). We use a naming convention of `[PreLayerName]To[PostLayerName]` but it is not required if you explicitly define the pre and post layer. 
         
-The `channelCode` value determines if the connection is excitatory (0), inhibitory (1), or neither (-1).  Neither is useful when you are making a connection to an error layer to train the weights, but want the activity for the layer to come from a reconstruction layer. 
+The `channelCode` value determines if the connection is excitatory (0), inhibitory (1), or passive (-1).  In a typical ANN layer, we subtract the input of the inhibitory channel from the excitatory channel. Passive does not actually deliver any data to the post layer, but is useful when you want a connection to only learn weights.
 
 Patch size is determined by the nxp, nyp, and nfp parameters.  Restrictions on how you can set these values are explained in detail in [Patch Size and Margin Width Requirements].
         
@@ -132,10 +132,10 @@ roles in this experiment:
 
 Connection Class    |  "Name"          |   Description
 --------------------|------------------|-------------------------------------------
-`HyPerConn`         | `"ImageToError"` | loads image from imageListPath
-`MomentumConn`      | `"V1ToError"`    | computes residual error between Image and V1
-`TransposeConn`     | `"ErrorToV1"`    | makes a sparse representation of Image using LCA
-`CloneKernelConn`   | `"V1ToRecon"`    | clone V1ToError and convolve with V1 to make a reconstruction
+`HyPerConn`         | `"InputToError"` | Base connection, used to copy input to error
+`MomentumConn`      | `"V1ToError"`    | A learning connection that uses a momentum learning rate
+`TransposeConn`     | `"ErrorToV1"`    | Transposes (flips pre/post) the original V1ToError weights
+`CloneKernelConn`   | `"V1ToRecon"`    | Clones V1toError weights to send to reconstruction
 
 For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerConn.html#member-group)
 
@@ -143,14 +143,14 @@ For more details on the HyPerConn parameters please read the documentation: [HyP
 
 After generating the OpenPV friendly parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice for the sake of this tutorial. We will be using the _BasicSystemTest_ executable.
 
-There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each (total of 32 cores). Make sure you have compiled BasicSystemTests in Release mode.
+There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each (total of 32 cores). Make sure you have compiled _BasicSystemTests_ in Release mode.
 
 ``````````````````````````````bash
 cd path/to/OpenPV
 mpirun -np 4 PVSystemTests/BasicSystemTest/Release/BasicSystemTest -p demo/LCACifarDemo/input/LCA_Cifar.generated.params -batchwidth 4 -l demo/LCACifarDemo/CifarRun.log -t 8
 ``````````````````````````````
 
-The following is a list of run-time arguments that the toolbox accepts.
+The following is a list of typical run-time arguments that the toolbox accepts.
 
 Run-time flag            |       Description
 -------------------------|--------------------------------------------------------------
@@ -163,11 +163,11 @@ Run-time flag            |       Description
 -rows [number]           | Specifies the number of rows to split up the model in model parallelism
 -columns [number]        | Specifies the number of columns to split up the model in model parallelism
     
+This run will take some time to finish depending on your architecture, but you can analyze the simulation as it's running.
+
 # 4. Analysis
 
-PetaVision has tools to review the run in progress and after the experiment is finished.  You will either be looking at files in the outputPath directory or in one of the Checkpoint directories.  This params file and the corresponding analysis tool kit is set up to have you look at the files in the outputPath directory.
-
-The main type of file you'll be examining are the '.pvp' files.  This is a PetaVision specific binary file type that saves space, can be read using python or matlab/octave, and can easily be loaded into PetaVision.
+PetaVision has tools to review the run in progress and after the experiment is finished. Various analysis scripts will either look in the output directory files or the checkpoint directory files. The main type of file you'll be examining are the '.pvp' files.  This is a PetaVision specific binary file type that saves space, can be read using python or matlab/octave, and can easily be loaded into PetaVision.
 
 In your output directory you should see a list of directories and a checkpoint folder. Here, each batch MPI process will write to its own output directory. In an individual folder, you will find the following files:
 
@@ -273,10 +273,10 @@ This script will create several directories in the output folder specified at th
 
 Analysis Folder           |   Description
 --------------------------|-----------------------------------------------------------------
-nonSparse                 | Shows the reconstruction error in RMS, or std(error)/l2norm(input)
-Sparse                    | Shows sparsity values of V1
-weights_movie             | Shows learned weights
-Recons                    | Shows the original image on top and the reconstructed image on bottom
+nonSparse                 | Shows the reconstruction error in RMS, or std(error)/l2norm(input), read from output directory
+Sparse                    | Shows sparsity values of V1, read from output directory
+weights_movie             | Shows learned weights, read from checkpoint directories
+Recons                    | Shows the original image on top and the reconstructed image on bottom, read from output directory
 
 
 #Comments / Questions?

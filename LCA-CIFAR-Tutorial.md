@@ -246,7 +246,7 @@ ans =
 
 As you can see, inputData contains a cell array of the number of total frames. Each element contains a timestamp and the data. Note how the size of the data structure matches that of the header. Lets see what the images look like.
 
-````````````````
+````````````````octave
 # Extract and flip image, as PV stores values as [x, y, f], and matlab is expecting [y, x, f]
 inputImage = permute(inputData{10}.values, [2, 1, 3]);
 reconImage = permute(reconData{10}.values, [2, 1, 3]);
@@ -256,7 +256,7 @@ reconImage = (reconImage - min(reconImage(:)))/(max(reconImage(:))-min(reconImag
 #Print images
 figure;
 imshow(inputImage);
-figure
+figure;
 imshow(reconImage);
 ````````````````
 

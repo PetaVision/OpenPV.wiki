@@ -6,9 +6,9 @@ This basic tutorial will walk you through implementing our modified LCA algorith
 alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>
 
 This tutorial assumes you have OpenPV and all dependencies downloaded and compiled with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
-- [AWS Installation](http://petavision.github.io/doxygen/md_src_install_aws.html)
-- [Ubuntu Installation](http://petavision.github.io/doxygen/md_src_install_osx.html)
-- [OSX Installation](http://petavision.github.io/doxygen/md_src_install_ubuntu.html)
+- [AWS Installation](http://petavision.github.io/doxygen/md_docs_doxygen_src_install_aws.html)
+- [Ubuntu Installation](http://petavision.github.io/doxygen/md_docs_doxygen_src_install_osx.html)
+- [OSX Installation](http://petavision.github.io/doxygen/md_docs_doxygen_src_install_ubuntu.html)
 
 All files referenced from this tutorial is available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/demo/LCACifarDemo).
 

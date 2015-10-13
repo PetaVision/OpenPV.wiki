@@ -1,6 +1,3 @@
-Ubuntu Installation
-==================================
-
 This page provides instructions for installing PetaVision on
 Ubuntu&nbsp;14.04 (Trusty Tahr), beginning with a clean installation of Ubuntu.
 You will need administrator privileges to run sudo.

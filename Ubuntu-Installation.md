@@ -93,6 +93,8 @@ cd ${HOME}
 mkdir workspace
 cd workspace
 git clone https://github.com/PetaVision/OpenPV
+cd OpenPV
+echo PVSystemTests > subdirectories.txt
 ccmake .
 ~~~~~~~~~~~~~~~~~~~~
 
@@ -106,13 +108,13 @@ CUDNN_PATH = /path/to/cudnn/folder #The path to the cuDNN folder you downloaded/
 PV_USE_OPENMP_THREADS = ON #Whether to use OpenMP threads for parallelization
 ~~~~~~~~~~~~~~~~~~~~
 
-If some of these options do not show up on ccmake, fill the ones you can, press c to configure, and look again for variables
+If some of these options do not show up on ccmake, fill the ones you can, press c to configure, and look again for variables.
 Press G to generate when avaliable.
 
 Running the system tests:
 
 ~~~~~~~~~~~~~~~~~~~~{.sh}
-cd ~/workspace/PVSystemTest
+cd ${HOME}/workspace/PVSystemTests
 make
 ctest
 ~~~~~~~~~~~~~~~~~~~~

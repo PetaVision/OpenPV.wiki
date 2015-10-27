@@ -111,11 +111,11 @@ ln -s clang++ c++
 
 ###Install the OMP library ###############
 Download the most recent version of the Intel OpenMP Runtime Library from <https://www.openmprtl.org/download#stable-releases>.
-Make a note of the location of the downloaded file.  In what follows, we will be using `libomp_20150701_oss.tgz`,
+Make a note of the location of the downloaded file.  In what follows, we will be using `libomp_20151009_oss.tgz`,
 the most recent version as of this writing; modify as necessary.
 ~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
 cd ${HOME}/clang_omp
-tar xf /path/to/libomp_20150701_oss.tgz
+tar xf /path/to/libomp_20151009_oss.tgz
 cd libomp_oss
 cmake .
 make

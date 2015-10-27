@@ -134,7 +134,7 @@ Note: an earlier version of these instructions did not include the
 to `~/.bash_profile`, to allow the locally installed version to find the
 header and library files supplied by clang 3.7 and by the OpenMP library.
 If you run into difficulties with installing OpenMP, you can try the
-[older instructions](OS-X-OpenMP-older)
+[older instructions](OS-X-OpenMP-older).
 
 If you have any open terminal windows, run `source ~/.bash_profile` in each of them.
 Test by running `which clang` and `which clang++` to verify that clang and clang++ resolve

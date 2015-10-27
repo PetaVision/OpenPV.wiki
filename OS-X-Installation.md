@@ -119,31 +119,29 @@ tar xf /path/to/libomp_20151009_oss.tgz
 cd libomp_oss
 cmake .
 make
+sudo make install
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
 ###Update necessary environmental variables ###############
-Open your `~/.bash_profile` (or `~/.profile`, whichever one you use) and append these lines to the end of the file:
+Open your `~/.bash_profile` (or `~/.profile`, whichever one you use) and add this line:
 ~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
 export PATH=$HOME/clang_omp/clang+llvm-3.7.0-x86_64-apple-darwin/bin:$PATH
-
-export C_INCLUDE_PATH=$HOME/clang_omp/clang+llvm-3.7.0-x86_64-apple-darwin/include:$C_INCLUDE_PATH
-export CPLUS_INCLUDE_PATH=$HOME/clang_omp/clang+llvm-3.7.0-x86_64-apple-darwin/include:$CPLUS_INCLUDE_PATH
-export LIBRARY_PATH=$HOME/clang_omp/clang+llvm-3.7.0-x86_64-apple-darwin/lib:$LIBRARY_PATH
-export DYLD_LIBRARY_PATH=$HOME/clang_omp/clang+llvm-3.7.0-x86_64-apple-darwin/lib:$DYLD_LIBRARY_PATH
-
-export C_INCLUDE_PATH=$HOME/clang_omp/libomp_oss/exports/common/include:$C_INCLUDE_PATH
-export CPLUS_INCLUDE_PATH=$HOME/clang_omp/libomp_oss/exports/common/include:$CPLUS_INCLUDE_PATH
-export LIBRARY_PATH=$HOME/clang_omp/libomp_oss/exports/mac_32e/lib.thin:$LIBRARY_PATH
-export DYLD_LIBRARY_PATH=$HOME/clang_omp/libomp_oss/exports/mac_32e/lib.thin:$DYLD_LIBRARY_PATH
 ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Note: an earlier version of these instructions did not include the
+`sudo make install` command and instead added several more export commands
+to `~/.bash_profile`, to allow the locally installed version to find the
+header and library files supplied by clang 3.7 and by the OpenMP library.
+If you run into difficulties with installing OpenMP, you can try the
+[older instructions](OS-X-OpenMP-older)
 
 If you have any open terminal windows, run `source ~/.bash_profile` in each of them.
 Test by running `which clang` and `which clang++` to verify that clang and clang++ resolve
 to the versions just installed.
 
-When you run cmake or ccmake, you will need to set PV_OPENMP_COMPILER_FLAG to "-fopenmp=libiomp5" in order for
-the compiler to find the OpenMP Runtime library.
+When you run cmake or ccmake, you will need to set PV_OPENMP_COMPILER_FLAG to "-fopenmp=libiomp5" to have
+the compiler look for the OpenMP Runtime library.
 
 CUDA and NVIDIA Driver (optional):
 ----------------------------------

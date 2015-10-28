@@ -76,13 +76,15 @@ If you haven't already registered with NVIDIA Developer you will need to do so, 
 Once registered, log into NVIDIA Developer and download the cuDNN Library for Linux.
 (Alternatively, if you have access to NMC's compneuro, grab it from `/nh/compneuro/Data/cuDNN`)
 
-Finalization
-----------------------------------
-Do one final update/upgrade for everything
+Unpack the .tgz file with the command
 ~~~~~~~~~~~~~~~~~~~~{.sh}
-sudo apt-get update
-sudo apt-get dist-upgrade
+tar -xzf /path/to/downloaded/file -C /path/to/desired/cudnn/location
 ~~~~~~~~~~~~~~~~~~~~
+If you omit the `-C /path/to/desired/cudnn/location` option, tar will
+expand into the current working directory.  This command will create a
+directory `/path/to/desired/cudnn/location/cuda`; when running cmake or
+ccmake (see below), you will need to set CUDNN_PATH to the full path
+to this directory.
 
 
 Checking Out and Installing PetaVision

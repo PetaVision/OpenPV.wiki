@@ -1,16 +1,17 @@
 #Introduction
-This basic tutorial will walk you through implementing our modified LCA algorithm in OpenPV. You will learn a set of basis vectors from the CIFAR dataset, and run analysis code on the output of the simulation. For a quick introduction to OpenPV, please take a look at this guided tour:
+This basic tutorial will walk you through implementing our modified LCA algorithm in PetaVision. You will learn a set of basis
+vectors from the CIFAR dataset, and run analysis code on the output of the simulation. For a quick introduction to PetaVision, please take a look at this guided tour:
 
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=nQCWrjSrKXg
 " target="_blank"><img src="http://img.youtube.com/vi/nQCWrjSrKXg/0.jpg" 
 alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>
 
-This tutorial assumes you have OpenPV and all dependencies downloaded and compiled with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
+This tutorial assumes you have PetaVision and all dependencies downloaded and compiled with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
 - [AWS Installation](https://github.com/PetaVision/OpenPV/wiki/AWS-Installation)
 - [Ubuntu Installation](https://github.com/PetaVision/OpenPV/wiki/Ubuntu-Installation)
 - [OSX Installation](https://github.com/PetaVision/OpenPV/wiki/OS-X-Installation)
 
-All files referenced from this tutorial is available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/demo/LCACifarDemo).
+All files referenced from this tutorial are available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/demo/LCACifarDemo).
 
 #Overview
 The topics of this tutorial will cover
@@ -27,7 +28,7 @@ The idea behind sparse coding is that natural scenes can be decomposed into basi
 
 ![](http://i.imgur.com/x3kGwGW.png)
 
-Locally Competitive Algorithms (Rozell et al., 2008) is a dynamical sparse solver. The big advantage of such a model is that all computations are local, allowing for the algorithm to be massively parallelizable. Here, the residual is the difference between the input and the reconstruction. This in turn drives the thresholded activations _u_, changing the reconstruction to better match the input. These dynamics converge to create a sparse representation of the input. Updates to ɸ are done via a Hebbian learning rule between the residual and the V1 layers.
+The Locally Competitive Algorithm (LCA) (Rozell et al., 2008) is a dynamical sparse solver. The big advantage of such a model is that all computations are local, allowing for the algorithm to be massively parallelizable. Here, the residual is the difference between the input and the reconstruction. This in turn drives the thresholded activations _u_, changing the reconstruction to better match the input. These dynamics converge to create a sparse representation of the input. Updates to ɸ are done via a Hebbian learning rule between the residual and the V1 layers.
 
 # 2. Run Setup
 First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal to get the dataset.
@@ -42,19 +43,20 @@ $ tar -zxvf cifar-10-matlab.tar.gz
 You can write your own script to extract and organize the CIFAR images, or you can use the one we're already prepared called extractImagesOctave.m. The script is located in the OpenPV repo: pv-core/mlab/HyPerLCA/extractImagesOctave.m
 
 `````````````````````````````bash
-$ cd cifar-10-batches-mat
 $ octave
+> cd cifar-10-batches-mat
 > addpath('~/path/to/OpenPV/pv-core/mlab/HyPerLCA/')
 > extractCIFAR
+> quit
 `````````````````````````````
 
-This script creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.
+Running the extractCIFAR dataset takes several minutes.  It creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.
 
 The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/LCACifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
 
-To generate an OpenPV friendly parameter file, simply run.
+To generate a PetaVision friendly parameter file, simply run the command
 `````````````````bash
-lua LCA_Cifar.lua > LCA_CIFAR.generated.params
+lua input/LCA_Cifar.lua > LCA_CIFAR.generated.params
 `````````````````
 
 To view the block diagram of the parameter file, run the draw tool.
@@ -66,7 +68,11 @@ The visualization of the parameter file should look like so.
 
 ![](http://i.imgur.com/EN06Oy4.png)
 
-Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to `Input`. `Input` scales its values to `InputScaled`, which then passes its values to `InputError_V1` on the positive channel, specified by the dotted green arrow, where the dotted specifies that the values are simply copied over.  `InputError_V1` receives a reconstructed image from the `V1` on the negative channel, specified by the red arrow. The bold arrow specifies that the connection is plastic, or that we will be applying a Hebbian learning rule to update the weights. `InputError_V1` sends its values to `V1` via a transpose (indicated by the dashed arrow). Finally, `V1` sends a copy of its reconstruction to `InputScaledRecon_V1` so that we can view what is being reconstructed. Connections with the same numbers on the diagram specify the same sets of weights, either transposed or cloned.
+Let's summarize this diagram. During a run, PetaVision will grab an image path from our `mixed_cifar.txt` and send it to
+`Input`. `Input` scales its values to `InputScaled`, which then passes its values to `InputError_V1` on the positive channel,
+specified by the dotted green arrow, where the dotted specifies that the values are simply copied over.  `InputError_V1`
+receives a reconstructed image from the `V1` on the negative channel, specified by the red arrow. The bold arrow specifies that
+the connection is plastic, because that we will be applying a Hebbian learning rule to update the weights. `InputError_V1` sends its values to `V1` via a transpose (indicated by the dashed arrow). Finally, `V1` sends a copy of its reconstruction to `InputScaledRecon_V1` so that we can view what is being reconstructed. Connections with the same numbers on the diagram specify the same sets of weights, either transposed or cloned.
 
 ## 2.1 Parameter files
 Most parameters of the model are abstracted out in the lua file to help readability. The generated parameter file will be verbose, and contains 3 important categories: 1) column, 2) layers, and 3) connections to simulate a cortical column, with neurons and axons/dendrites in the brain. This section is optional, and goes into details of various parameters of the generated parameter file.
@@ -90,7 +96,7 @@ For more details on the HyPerCol please read the documentation: [HyPerCol Parame
 
 ### 2.1.2 HyPerLayer
 
-The layers are where the neurons are contained and their dynamics described. You can set up a layers that convolve inputs, have self-self interactions, or even just copy the layer properties or activities of one layer to another and more. All layers are subclassed from HyPerLayer and you can read about their individual properties by following some of the Doxygen documentation.
+The layers are where the neurons are contained and their dynamics described. You can set up layers that convolve inputs, have self-self interactions, or even just copy the layer properties or activities of one layer to another and more. All layers are subclassed from HyPerLayer and you can read about their individual properties by following some of the Doxygen documentation.
 
 Some important parameters to notice are nxScale, nyScale and nf since they set up physical dimensions of the layer. phase and displayPeriod describe some of the temporal dynamics of the layer.  Most layers have their own unique properties that you can explore further on your own.  For now this is a good snapshot. The table below summarizes the types of layers we use and roles in this experiment:
         
@@ -104,7 +110,8 @@ Layer Class               |   "Name"           |  Description
 
 Let's look more closely at some more of the layer parameters: displayPeriod, writeStep, triggerFlag, and phase. Movie has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to Movie, you can change the writeStep for "Recon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
 
-While writeStep has to do with how frequently PetaVision outputs to the .pvp file (this is the unique binary format used for PetaVision), the triggerFlag in more in with the dynamics of the layers.  Notice only the "Recon" layer has a trigger flag and that the triggerLayerName = "Input".  This means that PetaVision will only process the convolution of the reconstruction after a new image is shown.  
+While writeStep has to do with how frequently PetaVision outputs to the .pvp file (this is the unique binary format used for
+PetaVision), the triggerFlag has more to do with the dynamics of the layers.  Notice only the "Recon" layer has a trigger flag and that the triggerLayerName = "Input".  This means that PetaVision will only process the convolution of the reconstruction after a new image is shown.  
 
 Normally, we would like to view the reconstruction after converging on a sparse approximation. This is where phase comes in. Phase determines the order of layers to update at a given timestep. To get the Recon from V1 before the new image makes its way to V1 and starts changing the sparse representation, we set phases as follows: 
 
@@ -141,7 +148,7 @@ For more details on the HyPerConn parameters please read the documentation: [HyP
 
 # 3. Learning Basis Vectors
 
-After generating the OpenPV friendly parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice for the sake of this tutorial. We will be using the _BasicSystemTest_ executable.
+After generating the PetaVision parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice for the sake of this tutorial. We will be using the _BasicSystemTest_ executable.
 
 There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each (total of 32 cores). Make sure you have compiled _BasicSystemTests_ in Release mode.
 

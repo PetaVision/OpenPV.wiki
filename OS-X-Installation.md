@@ -55,14 +55,23 @@ Initialization
 brew update
 brew install cmake
 brew install gdal
+
 # optionally, to install wget (needed if a Movie layer will get frames from URLs):
 brew install wget
+
 # optionally, to install OpenMPI:
 brew install open-mpi
+
 # optionally, to install Octave using homebrew
 brew install gnuplot --with-aquaterm
 brew tap homebrew/science
 brew install octave
+
+# optionally, to use mermaid-based tool for drawing diagrams of params files:
+brew install npm
+brew tap homebrew/versions
+brew install homebrew/versions/phantomjs198
+npm install -g mermaid
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 If you have installed octave, you may run into an issue

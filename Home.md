@@ -15,3 +15,4 @@ If you are new to artificial neural networks and sparse coding, take a look at t
 
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=nQCWrjSrKXg
 " target="_blank"><img src="http://img.youtube.com/vi/nQCWrjSrKXg/0.jpg" 
+alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>

@@ -35,7 +35,6 @@ First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/
 
 ````````````````````````````bash
 $ cd ~/path/to/OpenPV/demo/LCACifarDemo
-$ mkdir dataset
 $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
 $ tar -zxvf cifar-10-matlab.tar.gz
 ````````````````````````````
@@ -45,9 +44,8 @@ You can write your own script to extract and organize the CIFAR images, or you c
 `````````````````````````````bash
 $ octave
 > cd cifar-10-batches-mat
-> addpath('~/path/to/OpenPV/pv-core/mlab/HyPerLCA/')
+> addpath([pwd filesep 'scripts'])
 > extractCIFAR
-> quit
 `````````````````````````````
 
 Running the extractCIFAR dataset takes several minutes.  It creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.

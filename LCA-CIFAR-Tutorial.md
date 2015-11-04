@@ -48,7 +48,10 @@ $ octave
 > extractCIFAR
 `````````````````````````````
 
-Running the extractCIFAR dataset takes several minutes.  It creates folders named by each dataset, all the images in each dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.
+Running the extractCIFAR dataset takes several minutes.  It creates folders named by each dataset, all the images in each
+dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the
+image list paths into a file called _mixed_cifar.txt_.  Note that the extractCIFAR script calls Octave's exit command: when
+this command finishes, you will be back at the shell prompt.
 
 The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/LCACifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
 

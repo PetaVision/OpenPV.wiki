@@ -65,7 +65,7 @@ brew install open-mpi
 # optionally, to install Octave using homebrew
 brew install gnuplot --with-aquaterm
 brew tap homebrew/science
-brew install octave
+brew install octave --build-from-source
 
 # optionally, to use mermaid-based tool for drawing diagrams of params files:
 brew install npm
@@ -74,18 +74,10 @@ brew install homebrew/versions/phantomjs198
 npm install -g mermaid
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-If you have installed octave, you may run into an issue
-[reported to Homebrew on Sept 30, 2015](https://github.com/Homebrew/homebrew-science/issues/2737),
-and not yet resolved as of Oct 27:
-Using imread or imwrite commands causes an error because octave is looking
-specifically for version 11 of the GraphicsMagick++ library but homebrew
-installs version 12.  The following workaround seems to fix this issue so far:
-
-~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
-cd "$(brew --prefix)" # brew --prefix usually resolves to /usr/local
-cd lib
-ln -s libGraphicsMagick++.12.dylib libGraphicsMagick++.11.dylib
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Note: if you install octave, the command `brew install octave --build-from-source`
+can take some time to execute.  However, without the build-from-source option, the octave
+binary that gets downloaded hardcodes specific versions of some dependencies,
+and in some cases the hardcoded version is out-of-date.
 
 If you want to take advantage of OpenMP threading, see below.
 

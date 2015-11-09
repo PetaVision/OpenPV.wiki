@@ -17,9 +17,9 @@ sudo apt-get install lua5.2 # for using lua scripts to manage parameter files
 sudo apt-get install octave octave-image # for using octave .m scripts in the analysis folder
 echo pkg load all >> ~/.octaverc # loads octave image package etc. when starting octave.
 sudo apt-get install gdb # Line debugger for gcc and g++
-sudo apt-get npm nodejs-legacy # Needed by tool for drawing diagrams of params files.
+sudo apt-get install npm nodejs-legacy # Needed by tool for drawing diagrams of params files.
 sudo npm install -g phantomjs # Needed by tool for drawing diagrams of params files.
-sudo npm install -g mermaid # Needed by tool for drawing diagrams of params files.
+sudo npm install -g mermaid@0.4.0 # Needed by tool for drawing diagrams of params files.
 ~~~~~~~~~~~~~~~~~~~~
 
 CUDA and NVIDIA Driver (Optional)

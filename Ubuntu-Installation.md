@@ -98,32 +98,10 @@ cd ${HOME}
 mkdir workspace
 cd workspace
 git clone https://github.com/PetaVision/OpenPV
-cd OpenPV
-echo PVSystemTests > subdirectories.txt
-ccmake .
 ~~~~~~~~~~~~~~~~~~~~
 
-CMake options:
-~~~~~~~~~~~~~~~~~~~~
-CMAKE_BUILD_TYPE = Release #Optimiztaion for CPU
-PV_USE_CUDA = ON #Depending on if you want to use GPUS
-CUDA_RELEASE = True #Optimization for Cuda
-CUDNN = True #If you're using CUDNN
-CUDNN_PATH = /path/to/cudnn/folder #The path to the cuDNN folder you downloaded/copied
-PV_USE_OPENMP_THREADS = ON #Whether to use OpenMP threads for parallelization
-~~~~~~~~~~~~~~~~~~~~
-
-If some of these options do not show up on ccmake, fill the ones you can, press c to configure, and look again for variables.
-Press G to generate when avaliable.
-
-Running the system tests:
-
-~~~~~~~~~~~~~~~~~~~~{.sh}
-cd ${HOME}/workspace/PVSystemTests
-make
-ctest
-~~~~~~~~~~~~~~~~~~~~
-
+To [build PetaVision and run the system tests](Building-and-Executing-PetaVision),
+please see [this page](Building-and-Executing-PetaVision).
 
 Optional: Anaconda Python
 ----------------------------------
@@ -145,4 +123,4 @@ Follow the directions. Make sure to specify yes when it asks you if you want ana
 source ~/.bashrc
 ~~~~~~~~~~~~~~~~~~~~
 
-To ensure it's working, type python and make sure the text splash says `Python 3.4.1 |Anaconda 2.1`
+To ensure it's working, type `python` and make sure the text splash says `Python 3.4.1 |Anaconda 2.1`

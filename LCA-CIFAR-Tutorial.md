@@ -9,7 +9,7 @@ alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>
 This tutorial assumes you have PetaVision and all dependencies downloaded and compiled with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
 - [AWS Installation](https://github.com/PetaVision/OpenPV/wiki/AWS-Installation)
 - [Ubuntu Installation](https://github.com/PetaVision/OpenPV/wiki/Ubuntu-Installation)
-- [OSX Installation](https://github.com/PetaVision/OpenPV/wiki/OS-X-Installation)
+- [OS X Installation](https://github.com/PetaVision/OpenPV/wiki/OS-X-Installation)
 
 All files referenced from this tutorial are available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/demo/LCACifarDemo).
 

@@ -170,8 +170,6 @@ Checking Out and Installing PetaVision:
 cd ${HOME}
 git clone https://github.com/PetaVision/OpenPV
 cd OpenPV
-git clone https://github.com/PetaVision/OpenPV
-cd OpenPV
 echo PVSystemTests > subdirectories.txt
 #Edit the file subdirectories.txt to include any desired projects or
 #auxiliary libraries

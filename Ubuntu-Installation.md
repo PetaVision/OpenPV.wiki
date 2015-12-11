@@ -7,12 +7,13 @@ Required packages
 ~~~~~~~~~~~~~~~~~~~~{.sh}
 sudo apt-get update
 sudo apt-get dist-upgrade
-sudo apt-get install bison cmake cmake-curses-gui flex gcc g++ git openmpi-bin libgdal-dev libopenmpi-dev openmpi-bin
+sudo apt-get install bison cmake cmake-curses-gui flex gcc g++ git libgdal-dev
 ~~~~~~~~~~~~~~~~~~~~
 
 Optional packages
 ----------------------------------
 ~~~~~~~~~~~~~~~~~~~~{.sh}
+sudo apt-get install libopenmpi-dev openmpi-bin # for using Open MPI
 sudo apt-get install lua5.2 # for using lua scripts to manage parameter files
 sudo apt-get install octave octave-image # for using octave .m scripts in the analysis folder
 echo pkg load all >> ~/.octaverc # loads octave image package etc. when starting octave.

@@ -106,3 +106,27 @@ To run the system tests:
 cd PVSystemTests
 ctest
 ~~~~~~~~~~~~~~~~~~~~
+
+
+### Building out of Source
+
+In an out of source build, all of the object files, executables, and hopefully output end up in a separate build directory and not in the source directory. This keeps the build and the source separate.
+
+If you'd prefer to use an out-of-source build, here are the instructions. If you are currently building in source, you'll need a fresh clone of the repository. In source builds and out of source builds cannot coexist.
+
+~~~~~~~~~~~~~~~~~~~~{.sh}
+git clone git@github.com:PetaVision/OpenPV.git
+mkdir build
+cd build
+echo PVSystemTests > subdirectories.txt
+ccmake ../OpenPV
+make
+cd PVSystemTests
+ctest
+~~~~~~~~~~~~~~~~~~~~
+
+Some reasons why out of source builds are nice:
+
+* Multiple build directories with different setups
+* Generated files are not placed into the source and are less likely to be committed to the repo
+* Easy clean with rm -rf &lt;build dir&gt;

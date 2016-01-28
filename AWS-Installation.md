@@ -11,13 +11,13 @@ Amazon AWS is a suite of tools to provide a virtual computing environment for en
 - Snapshots
    + A snapshot of an EBS is essentially a copy of that hard drive.
 - AMI: Amazon Machine Image
-   + Snapshots can be converted to AMIs, which contain the operating system, tools, and in our case, the PetaVision toolbox.
+   + Snapshots can be converted to AMIs, which contain the operating system, tools, and in our case, the OpenPV toolbox.
 - IAM: Identity and Access Management
    + Amazon's user account control that allows for user accounts for one AWS account.
 - S3: Simple Storage Service
    + Long term shared storage. We don't have file io access to S3; everything must be downloaded/uploaded through https or AWS CLI. Databases and checkpoints will be stored here.
 
-There exists a PetaVision AMI called 'PetaVision Public AMI' that has everything set up for PetaVision on GPUs. Additionally, the following software is installed on the image:
+There exists a  AMI called 'PetaVision Public AMI' that has everything set up for OpenPV on GPUs. Additionally, the following software is installed on the image:
 - Octave
 - Python
 - ffmpeg
@@ -27,7 +27,7 @@ There exists a PetaVision AMI called 'PetaVision Public AMI' that has everything
 
 Here's a quick overview of how our instance is set up.
 - GPU spot instance
-- 10GB root EBS that contains the OS, PetaVision and all software.
+- 10GB root EBS that contains the OS, OpenPV and all software.
 - 50 - 100GB personal EBS that will store sandboxes and output files.
 - S3 for storing databases and checkpoints.
 
@@ -49,7 +49,7 @@ This section explains how to get a new user set up on the aws account to do runs
 To create an AWS account, go to [Amazon's AWS page](http://aws.amazon.com) and click on Products.
 
 If you are in Kenyon Lab, contact an account administrator to create and set up your account. You should get a user name and a
-temporary password starting up. Follow [these instructions](https://github.com/PetaVision/OpenPV/wiki/AWS-Account-Creation) for setting up a user in the PetaVision account.
+temporary password starting up. Follow [these instructions](https://github.com/PetaVision/OpenPV/wiki/AWS-Account-Creation) for setting up a user in the PetaVision account on AWS.
 
 ## Create your ssh key pair
 Each instance must have an ssh key for security. Here's how to generate your own.
@@ -73,7 +73,7 @@ Note that you may have to run ssh-add again if you get a public key error. To so
 
 
 # Starting an Instance
-An AWS Instance allows the user to create a virtual environment to do runs. We do spot instances to save money, and already have the PetaVision capabilities to restart a run if it does die. For more information on spot instances, go to http://aws.amazon.com/ec2/purchasing-options/spot-instances/.
+An AWS Instance allows the user to create a virtual environment to do runs. We do spot instances to save money, and already have the OpenPV capabilities to restart a run if it does die. For more information on spot instances, go to http://aws.amazon.com/ec2/purchasing-options/spot-instances/.
 
 ## Creating a Spot Instance
 If you intend to create a MPI Cluster of Instances jump to the bottom section
@@ -110,7 +110,7 @@ If you intend to create a MPI Cluster of Instances jump to the bottom section
 Spot instances will take a few minutes to fulfill. Looking under Instances in the left tab, you can see the status of your request.
 If you did not name your instance on Step 5, name the instance something relevant once the instance is started.
 
-The PetaVision Public AMI already includes all the code and tools you will need to start a PetaVision run.
+The OpenPV Public AMI already includes all the code and tools you will need to start an OpenPV run.
 
 
 # Working with a running instance
@@ -162,37 +162,24 @@ A new EBS volume is completely blank. That means we need to format the volume to
 	sudo mkfs -t ext4 /dev/sdf
 
 
-## Setting up PetaVision
-Because the instance was booted from a PetaVision AMI, all of PetaVision should already exist in the home directory. There are several things needed to be done for PetaVision setup. 
-
-If you want to download a new copy of PetaVision because you are a developer:
-        svn co https://sourceForgeUserName@svn.code.sf.net/p/petavision/code/trunk PetaVision
-        svn co https://sourceForgeUserNamesvn.code.sf.net/p/petavision/code/PVSystemTests PVSystemTests    (this is a standard sandbox useful for checking PetaVision)
-
+## Setting up OpenPV
+Because the instance was booted from an OpenPV AMI, all of OpenPV should already exist in the home directory. There are several things needed to be done to build OpenPV. 
 
 ### Accessing your mounted volume in a running instance
 - Connect to your running instance
 - Run the file `~/startup.sh`
-   + This will do 2 things: mount your data to the directory `~/mountData` and update PetaVision and PVSystemTests.
+   + This will do 2 things: mount your data to the directory `~/mountData` and update OpenPV.
    + Make sure you followed the steps for attaching and formatting a drive listed above, otherwise your EBS volume will not attach correctly
 
-### Setting up your sandbox in your persistent volume
-- cd to mountData.
-- Check out any sandboxes that you are planning on using. Ex:
+### Building OpenPV with directories outside of pv-core:
+    + Add any additional directories to subdirectories.txt in the root of OpenPV.
+        echo "PVSystemTests" > subdirectories.txt
+    + This will add the relative directory PVSystemTests to the list of directories cmake will look to compile
+    + Look at sample-subdirectories.txt in the root of OpenPV for usage. 
 
-        svn co http://svn.code.sf.net/p/petavision/code/sandbox/HyPerHLCA HyPerHLCA            (this is read only)
+### Building OpenPV
 
-- cd to ~/workspace.
-- Edit CMakeLists.txt using your favorite command-line text editor. (eg. vim or emacs)
-- At the end of the file, add the absolute path to your sandbox to the cmakelists. Ex:
-	
-        add_subdirectory(/home/ec2-user/mountData/HyPerHLCA /home/ec2-user/mountData/HyPerHLCA)
-
-Note that the same directory is put twice into the command add_subdirectory.
-
-### Building PetaVision
-
-	cd ~/workspace.
+	cd OpenPV.
 	ccmake . 
 
 Most of these variables should already be set up, but here are the important ones:
@@ -256,7 +243,7 @@ There are several ways to upload data to S3 to an existing bucket.
 - Drag the folder you would like to upload to the window.
 - Click start upload.
 
-Once you have your data on S3, you can specify a list of urls to feed to PetaVision Movie layer.
+Once you have your data on S3, you can specify a list of urls to feed to OpenPV Movie layer.
 As an example:
 	
 	s3://myBin/myDatabaseFolder/img00.png
@@ -264,7 +251,7 @@ As an example:
 	s3://myBin/myDatabaseFolder/img02.png
 
 
-### PetaVision Parameter Changes
+### OpenPV Parameter Changes
 Here are the changes you need to make to your parameter file.
 - In your movie layers, make sure your list of filenames is a list of s3 urls.
 - Change your output directory to somewhere in mountData.
@@ -272,7 +259,7 @@ Here are the changes you need to make to your parameter file.
 
 
 ## MPI Clusters
-This section explains how to set up a cluster of instances to do a PetaVision run across multiple instances. Most of the instructions are the same, with several difference when launching instances:
+This section explains how to set up a cluster of instances to do a OpenPV run across multiple instances. Most of the instructions are the same, with several difference when launching instances:
 
 ### Configure Instance Details screen #########
 - Set number of instances to the number of instances you would like to use in the cluster.
@@ -283,12 +270,12 @@ This section explains how to set up a cluster of instances to do a PetaVision ru
 When selecting an existing security group, use MPI_security instead of the default security group. This allows each instance to accept inbound data from other instances using this security group ID.
 
 ### Specific MPI cluster setup #############
-- On your local machine, navigate to `petavision_trunk/docs/AWS/`
+- On your local machine, navigate to `OpenPV/pv-core/docs/AWS/`
 - Edit the file `hosts`
 - Leave the first line alone. Add the external ip address for every node in your cluster. node0 will be your root node, the instance you will be launching everything from.
 - Edit the file nodefile. Add each additional node you added to hosts, with the number of mpi processes you would like to run on as `slots`
 - Run setup.sh in this directory on your local machine. This will move all the nessessary ssh keys to the clusters, as well as adding every node in the cluster into hosts.
-   + This script will update and build PetaVision.
+   + This script will update and build OpenPV.
 - ssh into your root node (node0).
 - Follow the instructions to mount your EBS drive to your root node. Note that only the root node does any file io, so the root node is the only node that you need to attach and mount your volume to.
 - Build your sandbox executable on the root node. Copy and move your sandbox executable somewhere *NOT* in your attached EBS volume (for example, in your home directory).
@@ -298,6 +285,6 @@ When selecting an existing security group, use MPI_security instead of the defau
 
 To run from your root node, use the following command:
 
-	mpirun -np num_processors -hostfile ~/nodefile --bind-to none path_to_executable petavision_parameters
+	mpirun -np num_processors -hostfile ~/nodefile --bind-to none path_to_executable -p OpenPV_parameters
 
 The `--bind-to none` flag is nessessary to get full threading utilization on aws.

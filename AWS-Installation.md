@@ -172,10 +172,10 @@ Because the instance was booted from an OpenPV AMI, all of OpenPV should already
    + Make sure you followed the steps for attaching and formatting a drive listed above, otherwise your EBS volume will not attach correctly
 
 ### Building OpenPV with directories outside of pv-core:
-    + Add any additional directories to subdirectories.txt in the root of OpenPV.
+- Add any additional directories to subdirectories.txt in the root of OpenPV.
         echo "PVSystemTests" > subdirectories.txt
-    + This will add the relative directory PVSystemTests to the list of directories cmake will look to compile
-    + Look at sample-subdirectories.txt in the root of OpenPV for usage. 
+- This will add the relative directory PVSystemTests to the list of directories cmake will look to compile
+- Look at sample-subdirectories.txt in the root of OpenPV for usage. 
 
 ### Building OpenPV
 

@@ -63,7 +63,7 @@ Each PVP file has a header associated with it.
     * How many processors MPI used in the y direction. This field is no longer used.
 * recordsize
 
-#File structures:
+# File structures
 Syntax is:
 ```
 dataField [(numberElements, Type), (numElement, Type), (numElement, Type), ...]

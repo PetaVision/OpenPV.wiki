@@ -50,12 +50,15 @@ Each PVP file has a header associated with it.
 * numparams
 * numrecords
 * nx
-    * The spatial extent of the layer in the x direction, will always be <= nxGlobal.
+    * The spatial extent of the layer in the x direction, will always be = nxGlobal.
 * nxGlobal
     * The spatial extent of the column, which defines the global space.
 * nxprocs
     * How many processors MPI used in the x direction. This field is no longer used.
 * ny
+    * The spatial extent of the layer in the y direction, will always be = nyGlobal.
 * nyGlobal
+    * The spatial extent of the column, which defines the global space.
 * nyprocs
+    * How many processors MPI used in the y direction. This field is no longer used.
 * recordsize

@@ -62,3 +62,82 @@ Each PVP file has a header associated with it.
 * nyprocs
     * How many processors MPI used in the y direction. This field is no longer used.
 * recordsize
+
+#File structures:
+Syntax is:
+```
+dataField [(numberElements, Type), (numElement, Type), (numElement, Type), ...]
+```
+Note that header may or may not have extra fields, but readPvpHeader should handle it.
+recordSize is in the header
+
+* PVP_ACT_FILE_TYPE
+```
+Header[(1, 80 bytes)]
+time[(1, float64)]
+numActive[(1, uint32)]
+data[(numActive, uint32)]
+time[(1, float64)]
+numActive[(1, uint32)]
+data[(numData uint32)]
+...
+```
+
+* PVP_WGT_FILE_TYPE
+Extra header is nxp, nyp, nfp, wMin, wMax, numPatches
+```
+[For every frame]
+Header[(1, 80 bytes)]
+Extra Header[(3, int32), (2, float32), (1, uint32)]
+[For every arbor]
+[For every proc]
+[For every patch per proc]
+shrunkenPatchNxNyOffset[(2, uint16), (1, uint32)]
+data(nxp * nyp * nfp, dataType)
+[end for every patch]
+[end for every proc]
+[end for every arbor]
+[end for every frame]
+```
+
+* PVP_NONSPIKING_ACT_FILE_TYPE
+```
+Header[(1, 80 bytes)]
+time[(1, float64)]
+data[(recordSize, dataType)]
+time[(1, float64)]
+data[(recordSize, dataType)]
+...
+```
+
+* PVP_KERNEL_FILE_TYPE
+```
+[For every frame]
+Header[(1, 80 bytes)]
+Extra Header[(3, int32), (2, float32), (1, uint32)]
+[For every arbor]
+[For every proc]
+[For every patch]
+shrunkenPatchNxNyOffset[(2, uint16), (1, uint32)]
+data[(nxp * nyp * nfp, dataType)]
+[end for every patch]
+[end for every proc]
+[end for every arbor]
+[end for every frame]
+```
+
+* PVP_ACT_SPARSEVALUES_FILE_TYPE
+```
+Header[(1, 80 bytes)]
+time[(1, float64)]
+numActive[(1, uint32)]
+[for numActive]
+data[(1, uint32), (1, float32)]
+[end for numActive]
+time[(1, float64)]
+numActive[(1, uint32)]
+[for numActive]
+data[(1, uint32), (1, float32)]
+[end for numActive]
+...
+```

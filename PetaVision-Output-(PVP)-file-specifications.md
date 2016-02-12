@@ -33,15 +33,18 @@ Each PVP file has a header associated with it.
 # PVP header fields
 * datasize
 * datatype
-    * An int32 that corresponds to one of the PVP data types, numbered above
+** An int32 that corresponds to one of the PVP data types, numbered above
 * filetype
-    * An int32 that corresponds to one of the PVP file types, numbered above 
+** An int32 that corresponds to one of the PVP file types, numbered above 
 * headersize
-    * The number of bytes used by the header
+** The number of bytes used by the header
 * kx0
 * ky0
 * nb
+** An int32 that corresponds to the number of batches used. Note that this parameter is for the end user only, as OpenPV never reads this parameter when reading files.
 * nbands
+** Activity: An int32 that corresponds to the number of frames in the pvp file.
+** Weights:
 * nf
 ** The number of features in the model
 * numparams

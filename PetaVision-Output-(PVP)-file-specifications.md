@@ -1,4 +1,4 @@
-The PetaVision library uses a single file extension for model outputs, *.pvp. This extension includes a header that houses information about the data contents as well as the data. There are six different types of PVP files, for the different types of networks in PetaVision. Each type can represent it's data using one of four different data types, that vary in precision. There are analysis scripts written in Matlab and Python that parse these files and convert them into workable data structures. 
+The PetaVision library uses a single file extension for model outputs, *.pvp. This extension includes a header that houses information about the data contents as well as the data. There are six different types of PVP files, for the different types of networks in PetaVision. Each type can represent its data using one of four different data types, that vary in precision. There are analysis scripts written in Matlab and Python that parse these files and convert them into workable data structures. 
  
 # Types of PVP files
 1. PVP_FILE_TYPE
@@ -32,6 +32,7 @@ The PetaVision library uses a single file extension for model outputs, *.pvp. Th
 Each PVP file has a header associated with it.
 # PVP header fields
 * datasize
+    * The number of bytes used by one value of the given datatype
 * datatype
     * An int32 that corresponds to one of the PVP data types, numbered above
 * filetype
@@ -39,12 +40,14 @@ Each PVP file has a header associated with it.
 * headersize
     * The number of bytes used by the header
 * kx0
+    * No longer used
 * ky0
+    * No longer used
 * nb
     * An int32 that corresponds to the number of batches used. Note that this parameter is for the end user only, as OpenPV never reads this parameter when reading files.
 * nbands
     * Activity: An int32 that corresponds to the number of frames in the pvp file.
-    * Weights:
+    * Weights: An int32 that corresponds to the number of arbors.
 * nf
     * The number of features in the model
 * numparams

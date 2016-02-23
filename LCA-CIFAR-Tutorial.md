@@ -164,7 +164,7 @@ Run-time flag            |       Description
 -------------------------|--------------------------------------------------------------
 -p [/path/to/pv.params]  | Point PetaVision to your desired params file
 -t [number]              | Declare number of CPU threads PetaVision should use
--c [/path/to/Checkpoint] | Load weights and activities from the Checkpoint folder listed
+-c [/path/to/Checkpoint] | Load weights and activities from the Checkpoint folder listed. Use colon seperated values for loading multiple batchwidths, e.g. -c checkpoint1/batchsweep_00:checkpoint2/batchsweep_01
 -d [number]              | Declare which GPU to use at an index; not essential, as it is automatically determined
 -l [/path/to/log.txt]    | PetaVision will write out a log file to the path listed
 -batchwidth [number]     | Specifies how to split up nbatch in data parallelism

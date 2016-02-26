@@ -26,28 +26,27 @@ The api for readpvpfile is the following:
 `````python
 data = readpvpfile(inputFilename, progressPeriod, lastFrame, startFrame, skipFrames)
 `````
-inputFilename: The filename of the pvp file. Required parameter
-progressPeriod: How often to print out progress of reading a pvp file. Defaults to "do not print", or 0
-The frames to be read is equivalent to range(startFrame, lastFrame, skipFrames)
-Here, startFrame defaults is 0, lastFrame defaults is all frames, and skipFrames defaults to 1
+* inputFilename: The filename of the pvp file. Required parameter
+* progressPeriod: How often to print out progress of reading a pvp file. Defaults to "do not print", or 0
+* startFrame, lastFrame, skipFrame: The frames to be read is equivalent to range(startFrame, lastFrame, skipFrame). Here, startFrame defaults is 0, lastFrame defaults is all frames, and skipFrames defaults to 1
 
-The output of readpvpfile is a dictionary with 3 fields: "header", "time", and "values"
-The "header" field contains a dictionary of key-value pairs for various header fields. Please see [here](https://github.com/PetaVision/OpenPV/wiki/PetaVision-Output-(PVP)-file-specifications) for more information on the header.
-The "time" field contains a 1D Numpy array with size [numFrames] corresponding to the simulation timestep of the frame.
-The "values" field contains data based on the type of the file being read.
-Dense values: "values" field contains a 4 dimensional Numpy array; namely, [numFrames, ny, nx, nf]
-Sparse values: "values" field contains a 2 dimensional Scipy coo_sparse array; namely, [numFrames, ny*nx*nf]
-Weight values: "values" field contains a 6 dimensional Numpy array; namely [numFrames, numArbors, numKernels, nyp, nxp, nfp]
+The output of readpvpfile is a dictionary with 3 fields: "header", "time", and "values". 
+* The "header" field contains a dictionary of key-value pairs for various header fields. Please see [here](https://github.com/PetaVision/OpenPV/wiki/PetaVision-Output-(PVP)-file-specifications) for more information on the header.
+* The "time" field contains a 1D Numpy array with size [numFrames] corresponding to the simulation timestep of the frame.
+* The "values" field contains data based on the type of the file being read.
+    * Dense values: "values" field contains a 4 dimensional Numpy array; namely, [numFrames, ny, nx, nf]
+    * Sparse values: "values" field contains a 2 dimensional Scipy coo_sparse array; namely, [numFrames, ny\*nx\*nf]
+    * Weight values: "values" field contains a 6 dimensional Numpy array; namely [numFrames, numArbors, numKernels, nyp, nxp, nfp]
 
 #writepvpfile
 The api for writepvpfile is the following:
 `````python
 writepvpfile(outFilename, data, shape, useExistingHeader)
 `````
-outFilename: The path of the output pvp file
-data: A data object with at least the "time" and "values" field as explained above in readpvpfile. Here, however, sparse data does not have to be in the format of a coo_sparse array; rather, any format of sparse matrices within the package scipy.sparse will work.
-shape: An optional argument that is required only for sparse files. A 3 tuple that defines the shape of the layer as (ny, nx, nf).
-useExistingHeader: An optional argument that defaults to False. If true, the data dictionary must contain a "header" field that is used for the written pvp file. If false, will generate a header based on the data parameter.
+* outFilename: The path of the output pvp file
+* data: A data object with at least the "time" and "values" field as explained above in readpvpfile. Here, however, sparse data does not have to be in the format of a coo_sparse array; rather, any format of sparse matrices within the package scipy.sparse will work.
+* shape: An optional argument that is required only for sparse files. A 3 tuple that defines the shape of the layer as (ny, nx, nf).
+* useExistingHeader: An optional argument that defaults to False. If true, the data dictionary must contain a "header" field that is used for the written pvp file. If false, will generate a header based on the data parameter.
 
 #Example
 Here is a script to read in a sparse-values pvp file, change to a dense matrix, and write out as a dense pvp file.

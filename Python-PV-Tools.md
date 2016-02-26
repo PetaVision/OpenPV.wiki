@@ -2,6 +2,7 @@ Welcome to the wiki for Python analysis tools for analyzing PVP files! Here, we 
 
 # Setup
 We need to let Python know where to look for the scripts. To do this, we have 2 options.
+
 Option 1:
 We can append the utility folder to PYTHONPATH.
 `````bash

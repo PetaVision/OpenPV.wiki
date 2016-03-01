@@ -119,10 +119,20 @@ git clone git@github.com:PetaVision/OpenPV.git
 mkdir build
 cd build
 echo PVSystemTests > subdirectories.txt
-ccmake ../OpenPV
+cmake ../OpenPV
 make
 cd PVSystemTests
 ctest
+
+# Some other build options:
+
+# If CUDA is installed but you don't want CUDA support
+cmake -DPV_USE_CUDA:Bool=OFF ../OpenPV
+# Build with clang address santization
+cmake -DPV_ADDRESS_SANITIZE:Bool=ON ../OpenPV
+# Debug build (Release is the default)
+cmake -DCMAKE_BUILD_TYPE:String=Debug ../OpenPV
+
 ~~~~~~~~~~~~~~~~~~~~
 
 Some reasons why out of source builds are nice:

@@ -1,5 +1,5 @@
 #Introduction
-This basic tutorial will walk you through implementing our modified LCA algorithm in PetaVision. You will learn a set of basis
+This tutorial will walk you through implementing our modified LCA algorithm in PetaVision. You will learn a set of basis
 vectors from the CIFAR dataset, and run analysis code on the output of the simulation. For a quick introduction to PetaVision, please take a look at this guided tour:
 
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=nQCWrjSrKXg
@@ -24,36 +24,34 @@ The topics of this tutorial will cover
 
 ![](http://imgur.com/5lU2lV5.png)
 
-The idea behind sparse coding is that natural scenes can be decomposed into basic image primitives (Field and Olshausen, 1997). A random patch of an image can be represented as a weighted (_T(u)_) linear sum of a set of basis vectors (ɸ). There exists an infinite amount of ways to reconstruct the patch (even with random noise). However, sparse coding restricts the network to use as few of these basis vectors to reconstruct the patch. There exists a tradeoff between the sparsity value and reconstruction error, controlled by the free parameter λ. Minimizing the energy function with respect to ɸ, or the basis vectors, learns correlations within the data. In the case of images, these correlations end up being Gabor-like edge detector filters or shading elements (in the case of non-whitened inputs).
+Natural scenes can be decomposed into basic image primitives using sparse coding (Olshausen, Field, 1996). A patch of an image can be represented as a weighted (_T(u)_) linear sum of a set of feature vectors (ɸ). There exists an infinite number of ways to reconstruct the image patch. However, sparse coding restricts the network by limiting the number of feature vectors that can be used to reconstruct this patch. The sparse coding energy function describes a tradeoff between the number of active elements and reconstruction fidelity, controlled by a free parameter λ. Minimizing the energy function with respect to ɸ generates a code that creates a faithful reconstruction of the image using as few feature vectors as possible. These feature vectors (ɸ) can be learned using a Hebbian weight update rule. For images of natural scenes, these feature vectors are Gabor-like edge detector filters or shading elements (in the case of non-whitened inputs).
 
 ![](http://i.imgur.com/x3kGwGW.png)
 
-The Locally Competitive Algorithm (LCA) (Rozell et al., 2008) is a dynamical sparse solver. The big advantage of such a model is that all computations are local, allowing for the algorithm to be massively parallelizable. Here, the residual is the difference between the input and the reconstruction. This in turn drives the thresholded activations _u_, changing the reconstruction to better match the input. These dynamics converge to create a sparse representation of the input. Updates to ɸ are done via a Hebbian learning rule between the residual and the V1 layers.
+The Locally Competitive Algorithm (LCA) (Rozell et al., 2008) is a dynamical sparse solver. The big advantage of such a model is that all computations are local, allowing for the algorithm to be massively parallelizable. Here, the residual is the difference between the input and the reconstruction. This in turn drives the thresholded activations _u_, changing the reconstruction to better explain the input. These dynamics converge to create a sparse representation of the input. Updates to ɸ are done via a Hebbian learning rule between the residual and the V1 layers.
 
 # 2. Run Setup
 First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal to get the dataset.
 
 ````````````````````````````bash
-$ cd ~/path/to/OpenPV/demo/LCACifarDemo
+$ cd OpenPV/demo/LCACifarDemo
 $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
 $ tar -zxvf cifar-10-matlab.tar.gz
 ````````````````````````````
 
-You can write your own script to extract and organize the CIFAR images, or you can use the one we're already prepared called extractImagesOctave.m. The script is located in the OpenPV repo: pv-core/mlab/HyPerLCA/extractImagesOctave.m
+The script extractCIFAR will call extractImagesOctave.m and parse the CIFAR dataset. Both scripts are located in the OpenPV repo: pv-core/mlab/HyPerLCA/
 
 `````````````````````````````bash
 $ octave
 > cd cifar-10-batches-mat
-> addpath([pwd filesep 'scripts'])
+> addpath('OpenPV/pv-core/mlab/HyPerLCA/')
 > extractCIFAR
 `````````````````````````````
 
 Running the extractCIFAR dataset takes several minutes.  It creates folders named by each dataset, all the images in each
-dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the
-image list paths into a file called _mixed_cifar.txt_.  Note that the extractCIFAR script calls Octave's exit command: when
-this command finishes, you will be back at the shell prompt.
+dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.
 
-The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/LCACifarDemo/input/LCA_Cifar.lua). All free parameters of the model is set up top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
+The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/LCACifarDemo/input/LCA_Cifar.lua). All free parameters of the model are set at the top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
 
 To generate a PetaVision friendly parameter file, simply run the command
 `````````````````bash
@@ -62,12 +60,12 @@ lua input/LCA_Cifar.lua > LCA_CIFAR.generated.params
 
 To view the block diagram of the parameter file, run the draw tool.
 `````````````````bash
-~/path/to/OpenPV/pv-core/plab/draw LCA_CIFAR.generated.params
+~/path/to/OpenPV/pv-core/python/draw LCA_CIFAR.generated.params
 `````````````````
 
 The visualization of the parameter file should look like so.
 
-![](http://i.imgur.com/EN06Oy4.png)
+![](https://raw.githubusercontent.com/PetaVision/OpenPV/master/demo/LCACifarDemo/input/LCA_Cifar.png)
 
 Let's summarize this diagram. During a run, PetaVision will grab an image path from our `mixed_cifar.txt` and send it to
 `Input`. `Input` scales its values to `InputScaled`, which then passes its values to `InputError_V1` on the positive channel,

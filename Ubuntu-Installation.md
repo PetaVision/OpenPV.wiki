@@ -10,7 +10,7 @@ sudo apt-get dist-upgrade
 sudo apt-get install bison cmake cmake-curses-gui flex gcc g++ git libgdal-dev
 ~~~~~~~~~~~~~~~~~~~~
 
-Optional (But _strongly_ suggested) packages 
+Optional (but _strongly_ suggested) packages 
 ----------------------------------
 ~~~~~~~~~~~~~~~~~~~~{.sh}
 sudo apt-get install libopenmpi-dev openmpi-bin # for using Open MPI

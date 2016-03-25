@@ -69,8 +69,8 @@ brew install octave --build-from-source
 
 # optionally, to use mermaid-based tool for drawing diagrams of params files:
 brew install npm
-npm install -g phantomjs
-npm install -g mermaid
+npm install -g phantomjs@1.9
+npm install -g mermaid@0.4.0
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Note: if you install octave, the command `brew install octave --build-from-source`

@@ -10,7 +10,7 @@ sudo apt-get dist-upgrade
 sudo apt-get install bison cmake cmake-curses-gui flex gcc g++ git libgdal-dev
 ~~~~~~~~~~~~~~~~~~~~
 
-Optional packages
+Optional (But _strongly_ suggested) packages 
 ----------------------------------
 ~~~~~~~~~~~~~~~~~~~~{.sh}
 sudo apt-get install libopenmpi-dev openmpi-bin # for using Open MPI
@@ -19,7 +19,7 @@ sudo apt-get install octave octave-image # for using octave .m scripts in the an
 echo pkg load all >> ~/.octaverc # loads octave image package etc. when starting octave.
 sudo apt-get install gdb # Line debugger for gcc and g++
 sudo apt-get install npm nodejs-legacy # Needed by tool for drawing diagrams of params files.
-sudo npm install -g phantomjs # Needed by tool for drawing diagrams of params files.
+sudo npm install -g phantomjs@1.9 # Needed by tool for drawing diagrams of params files.
 sudo npm install -g mermaid@0.4.0 # Needed by tool for drawing diagrams of params files.
 ~~~~~~~~~~~~~~~~~~~~
 

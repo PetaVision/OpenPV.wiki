@@ -1,4 +1,5 @@
-Welcome to the cloud. Here's everything you need to know about how to get your favorite run on Amazon's AWS services.
+Welcome to the cloud. Here's everything you need to know about how to get your favorite run on Amazon's AWS.
+Most of this information is meant for internal PetaVision Lab use, but might be generally useful.
 
 # Introduction
 
@@ -15,35 +16,29 @@ Amazon AWS is a suite of tools to provide a virtual computing environment for en
 - IAM: Identity and Access Management
    + Amazon's user account control that allows for user accounts for one AWS account.
 - S3: Simple Storage Service
-   + Long term shared storage. We don't have file io access to S3; everything must be downloaded/uploaded through https or AWS CLI. Databases and checkpoints will be stored here.
-
-There exists a  AMI called 'PetaVision Public AMI' that has everything set up for OpenPV on GPUs. Additionally, the following software is installed on the image:
-- Octave
-- Python
-- ffmpeg
-- emacs
+   + Long term shared storage. We don't have direct file io access to S3; everything must be downloaded/uploaded through https or AWS CLI. Databases and checkpoints will be stored here.
 
 # Overview
 
 Here's a quick overview of how our instance is set up.
-- GPU spot instance
+- GPU spot instance might be more affordable than an on demand instance.
 - 10GB root EBS that contains the OS, OpenPV and all software.
 - 50 - 100GB personal EBS that will store sandboxes and output files.
 - S3 for storing databases and checkpoints.
 
 Services that cost money:
-- GPU Spot Instance: market price, usually between $.10 and $.15 per hour
+- GPU On Demand Instance: $.65/hr (small), $2.60/hr (large)  
+- GPU Spot Instance: Market price, fluctuates quite a bit.
 - EBS usage: $.10 per GB per Month
 - S3 usage: $.03 per GB per Month
 - Internet to EBS/S3 transfer: Free
 - EBS/S3 transfer to Internet: cents per GB
 - S3 to EBS and EBS to S3 transfers in the same region: Free
 
-We are currently using the Oregon region.
-
+The PetaVision team is currently using the Oregon region.
 
 # First time initialization
-This section explains how to get a new user set up on the aws account to do runs.
+This section explains how to get a new user set up with an aws account to do runs.
 
 ## Activate your account 
 To create an AWS account, go to [Amazon's AWS page](http://aws.amazon.com) and click on Products.
@@ -62,7 +57,9 @@ Open a terminal and enter the following commands
 Follow the instructions on the screen. Note the filename in which you saved the key, ex: username_aws.
 	
 	ssh-add ~/.ssh/username_aws
-	pbcopy < ~/.ssh/username_aws.pub #Copies contents of username_aws.pub to your clipboard for macs
+    # Copies contents of username_aws.pub to your clipboard for macs:
+	pbcopy < ~/.ssh/username_aws.pub
+    # On Linux, you can use xsel, xclip, or copy from an editor.
 
 Go to the EC2 management page, and find the option Key Pairs under Network and Security in the left tab.
 Click Import Key Pair and paste the public key contents in. Click import.
@@ -73,15 +70,16 @@ Note that you may have to run ssh-add again if you get a public key error. To so
 
 
 # Starting an Instance
-An AWS Instance allows the user to create a virtual environment to do runs. We do spot instances to save money, and already have the OpenPV capabilities to restart a run if it does die. For more information on spot instances, go to http://aws.amazon.com/ec2/purchasing-options/spot-instances/.
+An AWS Instance allows the user to create a virtual environment to perform computations. Instances can be stopped and started to save money while maintaining an environment. For more information on spot instances, go to http://aws.amazon.com/ec2/purchasing-options/spot-instances/.
 
 ## Creating a Spot Instance
 If you intend to create a MPI Cluster of Instances jump to the bottom section
 
 - Go to the EC2 management page. Click Instances under Instances in the left tab.
 - Step 1: Choose an Amazon Machine Image (AMI)
-    - Click Launch Instance.  Click on Community AMIs in the left tab.
-    - Using the search bar, find the AMI labeled `PetaVision Public AMI`. Click Select.
+    - Click Launch Instance.
+    - If you are in the PetaVision Lab, we have AMI's that have all of the OpenPV dependencies installed.
+    - Click My AMI's if you are in the PV Lab, otherwise choose your desired AMI. 
 - Step 2: Choose an Instance Type
     -  Pick a GPU instance (g2.2xlarge). Click next.
 - Step 3: Configure Instance Details
@@ -105,13 +103,13 @@ If you intend to create a MPI Cluster of Instances jump to the bottom section
 - Step 7: Review Spot Instance Request
     - After reviewing, click launch.
     - Select Choose an existing key pair, and select your key pair that you created earlier.
+     - This is important. If you don't have the corresponding private key on your local machine, you won't be able to connect to the instance you just created.
     - Check the acknowledgement, and click Request Spot Instance.
 
 Spot instances will take a few minutes to fulfill. Looking under Instances in the left tab, you can see the status of your request.
 If you did not name your instance on Step 5, name the instance something relevant once the instance is started.
 
-The OpenPV Public AMI already includes all the code and tools you will need to start an OpenPV run.
-
+The process is the same for starting an on demand instance, but pricing is fixed. Leave "Request Spot Instance" unchecked to start an on demand instance.
 
 # Working with a running instance
 Now that you have an instance up, let's connect to it!
@@ -121,25 +119,26 @@ To start working with your instance, you need to know the IP address of your ins
 + Go to the EC2 management page. Click Instances under Instances in the left tab.
 + Find your instance in the list and note the Public IP address of the instance.
 + To connect use the following command:
-	
+    
+    # For an ubuntu instance:
+	ssh ubuntu@public_ip_address
+    # For an Amazon Linux instance:
 	ssh ec2-user@public_ip_address
 
-+ NOTE: ec2-user is NOT a placeholder for you user name. 
++ NOTE: ubuntu/ec2-user is NOT a placeholder for you user name. 
 
 ## Copy data to your instance
 To start running experiments, you'll probably want some data to work with.
 If you have a dataset on your local machine you can use the following command in a new terminal window:
 
-	scp sourceFile ec2-user@public_ip_address:\~/destinationFile
+	scp sourceFile [ec2-user/ubuntu]@public_ip_address:\~/destinationFile
 
 Datasets hosted online can also be grabbed using wget. For example, the following command will download the CIFAR dataset:
 	
 	wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
 
-
-
 ## Creating an EBS persistent volume
-AWS Spot Instances can die at any time. We will need an EBS persistent volume to store any run output we have as well as any sandboxes being ran from.
+AWS Spot Instances can die at any time. We will need an EBS persistent volume to store any data we would like to persist after an instance is shutdown.
 
 ### Create your volume
 - Go to the EC2 management page. On the left, click Volumes under Elastic Block Store. Click Create Volume.
@@ -160,10 +159,11 @@ A new EBS volume is completely blank. That means we need to format the volume to
 - Connect to your running instance.
 	
 	sudo mkfs -t ext4 /dev/sdf
+    #NOTE: sdf might not be where the volume was attached. Take a look at /dev to identify the attached volumes.
 
 
 ## Setting up OpenPV
-Because the instance was booted from an OpenPV AMI, all of OpenPV should already exist in the home directory. There are several things needed to be done to build OpenPV. 
+If the instance was booted using an OpenPV AMI, all of OpenPV should already exist in the home directory. If the instance is using a clean install of Ubuntu, please see [the Ubuntu installation page.](Ubuntu-Installation)
 
 ### Accessing your mounted volume in a running instance
 - Connect to your running instance
@@ -171,31 +171,9 @@ Because the instance was booted from an OpenPV AMI, all of OpenPV should already
    + This will do 2 things: mount your data to the directory `~/mountData` and update OpenPV.
    + Make sure you followed the steps for attaching and formatting a drive listed above, otherwise your EBS volume will not attach correctly
 
-### Building OpenPV with directories outside of pv-core:
-- Add any additional directories to subdirectories.txt in the root of OpenPV.
-
-        echo "PVSystemTests" > subdirectories.txt
-
-- This will add the relative directory PVSystemTests to the list of directories cmake will look to compile
-- Look at sample-subdirectories.txt in the root of OpenPV for usage. 
-
-### Building OpenPV
-
-	cd OpenPV.
-	ccmake . 
-
-Most of these variables should already be set up, but here are the important ones:
-- CMAKE_BUILD_TYPE: Release
-- CUDA_GPU: True
-- CUDA_RELEASE: True
-- CUDNN: True
-- CUDNN_PATH: /home/ec2-user/cuDNN/cudnn-6.5-linux-x64-R2-rc1u
-- Open_MP_THREADS: True
-
-Press c to configure. Press e to exit the print statements.
-Repeat until the g option appears and press g. 
-cd to your sandbox and run `make -j 8`
-
+### Checking Out and Building OpenPV
+To [build OpenPV and run the system tests](Building-and-Executing-PetaVision),
+please see [this page](Building-and-Executing-PetaVision).
 
 # Optional Configuration Details 
 You've reached the end of the main installation instructions. If you want to store you data on an S3 server or set up MPI-linked instances, follow the instructions below. 

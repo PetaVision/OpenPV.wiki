@@ -71,14 +71,13 @@ ImagePvp "input" = {
 };
 ~~~~~~~~
 Because of the way Lua stores tables, the order of parameters within a group is not deterministic.  Since,
-PetaVision does not have any requirements on the order of parameters, this is not be an issue.
-For the sake of brevity, only two columns are presented.  The HyPerCol column always comes first, but otherwise
-the order of groups is not deterministic.  PetaVision requires the HyPerCol to be first; but after that, the order
-of groups does not matter.
+PetaVision does not have any requirements on the order of parameters, this is not an issue.
+For the sake of brevity, only two groups are presented.  The HyPerCol column always comes first, but otherwise
+the order of groups is not deterministic.  Again, this is not an issue because PetaVision only requires the HyPerCol to be first.
 
 From the standpoint of running this Lua program from within PetaVision, the io.write command at the end
 has no effect on the state of PetaVision; it is the contents of paramsFileString that matters.  The io.write
-command provides a way to see the result, to aid in debugging.
+command is included as a way to see the result, to aid in debugging.
 
 # The generated .params.lua file
 When running PetaVision, either with or without the dry-run flag `-n`, PetaVision creates two files recording the parameters used in the run.  One is an ordinary params file, and the other is a Lua program.  The file name of the ordinary params file is given in the HyPerCol parameter `printParamsFilename`.  The file name of the Lua program is the same except that `.lua` is appended.

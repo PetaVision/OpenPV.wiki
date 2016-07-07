@@ -159,7 +159,8 @@ A new EBS volume is completely blank. That means we need to format the volume to
 - Connect to your running instance.
 	
 	sudo mkfs -t ext4 /dev/sdf
-    #NOTE: sdf might not be where the volume was attached. Take a look at /dev to identify the attached volumes.
+
+- NOTE: sdf might not be where the volume was attached. Take a look at /dev to identify the attached volumes. Ubuntu usually mounts a volume at /dev/xvdf.
 
 
 ## Setting up OpenPV

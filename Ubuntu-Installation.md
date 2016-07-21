@@ -5,19 +5,31 @@ You will need administrator privileges to run sudo.
 Required packages
 ----------------------------------
 ~~~~~~~~~~~~~~~~~~~~{.sh}
-sudo apt-get update
-sudo apt-get dist-upgrade
-sudo apt-get install bison cmake cmake-curses-gui flex gcc g++ git libgdal-dev
+sudo apt-get install build-essential 
+sudo apt-get install flex
+sudo apt-get install bison 
+sudo apt-get install cmake 
+sudo apt-get install cmake-curses-gui
+sudo apt-get install gcc 
+sudo apt-get install g++ 
+sudo apt-get install git 
+sudo apt-get install libgdal-dev
 ~~~~~~~~~~~~~~~~~~~~
 
 Optional (but _strongly_ suggested) packages 
 ----------------------------------
 ~~~~~~~~~~~~~~~~~~~~{.sh}
-sudo apt-get install libopenmpi-dev openmpi-bin # for using Open MPI
-sudo apt-get install lua5.2 # for using lua scripts to manage parameter files
-sudo apt-get install octave octave-image # for using octave .m scripts in the analysis folder
+# Open MPI for parallelism in OpenPV
+sudo apt-get install libopenmpi-dev openmpi-bin 
+
+# lua for writing more complex parameter files
+sudo apt-get install lua5.2 
+
+# Octave (For reading OpenPV data files)
+sudo apt-get install octave octave-image 
 echo pkg load all >> ~/.octaverc # loads octave image package etc. when starting octave.
-sudo apt-get install gdb # Line debugger for gcc and g++
+
+# Tools for drawing network diagrams from parameter files
 sudo apt-get install npm nodejs-legacy # Needed by tool for drawing diagrams of params files.
 sudo npm install -g phantomjs@1.9 # Needed by tool for drawing diagrams of params files.
 sudo npm install -g mermaid@0.4.0 # Needed by tool for drawing diagrams of params files.
@@ -66,9 +78,9 @@ Follow the instructions on the screen.
 When asked to uninstall the existing driver (installed by cuda), select yes.
 When asked to update your Xorg, select yes. This will use this driver as your GUI display.
 
-Run `nvidia-smi` and make sure you see your video card.
-
 Reboot.
+
+Run `nvidia-smi` and make sure you see your video card.
 
 cuDNN (optional)
 ----------------------------------
@@ -91,37 +103,11 @@ ccmake (see below), you will need to set CUDNN_PATH to the full path
 to this directory.
 
 
-Checking Out and Installing PetaVision
+Checking Out and Installing OpenPV
 ----------------------------------
-
-~~~~~~~~~~~~~~~~~~~~{.sh}
-cd ${HOME}
-mkdir workspace
-cd workspace
-git clone https://github.com/PetaVision/OpenPV
-~~~~~~~~~~~~~~~~~~~~
-
-To [build PetaVision and run the system tests](Building-and-Executing-PetaVision),
+To [build OpenPV and run the system tests](Building-and-Executing-PetaVision),
 please see [this page](Building-and-Executing-PetaVision).
 
 Optional: Anaconda Python
 ----------------------------------
-Ubuntu comes with python 2.7. We suggest installing Anaconda Python for analysis tools.
-- Go to <https://store.continuum.io/cshop/anaconda/>
-- Enter your email
-- Click I WANT PYTHON 3.4
-- Click the linux penguin
-- Click the download link and save it
-
-~~~~~~~~~~~~~~~~~~~~{.sh}
-chmod u+x path/to/python.sh
-./path/to/python.sh
-~~~~~~~~~~~~~~~~~~~~
-
-Follow the directions. Make sure to specify yes when it asks you if you want anaconda in your path.
-
-~~~~~~~~~~~~~~~~~~~~{.sh}
-source ~/.bashrc
-~~~~~~~~~~~~~~~~~~~~
-
-To ensure it's working, type `python` and make sure the text splash says `Python 3.4.1 |Anaconda 2.1`
+Ubuntu comes with python 2.7. We suggest installing [Anaconda Python](https://www.continuum.io/downloads) for analysis tools.

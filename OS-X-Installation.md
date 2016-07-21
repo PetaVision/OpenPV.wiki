@@ -163,13 +163,7 @@ Download the OS X version of cuDNN
 (Optional: if you have access to NMC's compuneuro, grab it from here: `/nh/compneuro/Data/cuDNN`)
 
 
-Checking Out and Installing PetaVision:
+Checking Out and Building OpenPV
 ----------------------------------
-
-~~~~~~~~~~~~~~~~~~~~{.sh}
-cd ${HOME}
-git clone https://github.com/PetaVision/OpenPV
-~~~~~~~~~~~~~~~~~~~~
-
-To [build PetaVision and run the system tests](Building-and-Executing-PetaVision),
+To [build OpenPV and run the system tests](Building-and-Executing-PetaVision),
 please see [this page](Building-and-Executing-PetaVision).

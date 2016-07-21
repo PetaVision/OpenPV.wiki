@@ -1,12 +1,8 @@
 #Introduction
-This tutorial will walk you through implementing our modified LCA algorithm in PetaVision. You will learn a set of basis
-vectors from the CIFAR dataset, and run analysis code on the output of the simulation. For a quick introduction to PetaVision, please take a look at this guided tour:
+This tutorial will walk you through implementing our modified LCA algorithm in OpenPV. You will learn a dictionary
+from the CIFAR dataset, and run analysis code on the output of the simulation.
 
-<a href="http://www.youtube.com/watch?feature=player_embedded&v=nQCWrjSrKXg
-" target="_blank"><img src="http://img.youtube.com/vi/nQCWrjSrKXg/0.jpg" 
-alt="IMAGE ALT TEXT HERE" width="400" border="10" /></a>
-
-This tutorial assumes you have PetaVision and all dependencies downloaded and compiled with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
+This tutorial assumes you have OpenPV and all dependencies downloaded and compiled with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
 - [AWS Installation](https://github.com/PetaVision/OpenPV/wiki/AWS-Installation)
 - [Ubuntu Installation](https://github.com/PetaVision/OpenPV/wiki/Ubuntu-Installation)
 - [OS X Installation](https://github.com/PetaVision/OpenPV/wiki/OS-X-Installation)
@@ -34,7 +30,7 @@ The Locally Competitive Algorithm (LCA) (Rozell et al., 2008) is a dynamical spa
 First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal to get the dataset.
 
 ````````````````````````````bash
-$ cd OpenPV/demo/LCACifarDemo
+$ cd OpenPV/tutorials/LCACifar
 $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
 $ tar -zxvf cifar-10-matlab.tar.gz
 ````````````````````````````
@@ -53,7 +49,7 @@ dataset, and corresponding text files listing all the image paths each dataset. 
 
 The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/LCACifarDemo/input/LCA_Cifar.lua). All free parameters of the model are set at the top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
 
-To generate a PetaVision friendly parameter file, simply run the command
+To generate a OpenPV friendly parameter file, simply run the command
 `````````````````bash
 lua input/LCA_Cifar.lua > LCA_CIFAR.generated.params
 `````````````````
@@ -67,7 +63,7 @@ The visualization of the parameter file should look like so.
 
 ![](https://raw.githubusercontent.com/PetaVision/OpenPV/master/demo/LCACifarDemo/input/LCA_Cifar.png)
 
-Let's summarize this diagram. During a run, PetaVision will grab an image path from our `mixed_cifar.txt` and send it to
+Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to
 `Input`. `Input` scales its values to `InputScaled`, which then passes its values to `InputError_V1` on the positive channel,
 specified by the dotted green arrow, where the dotted specifies that the values are simply copied over.  `InputError_V1`
 receives a reconstructed image from the `V1` on the negative channel, specified by the red arrow. The bold arrow specifies that
@@ -89,7 +85,7 @@ HyPerCol Parameter    |  Description
 `nx`                  |  x-dimensions of column; typically match to input image size
 `ny`                  |  y-dimensions of column; typically match to input image size
 `checkpointWriteDir`  |  sets directory path for experiment checkpoints; usually output/Checkpoints
-`dtAdaptFlag`         |  tells PetaVision to use the adaptive timestep parameters for normalized error layers
+`dtAdaptFlag`         |  tells OpenPV to use the adaptive timestep parameters for normalized error layers
 
 For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerCol.html#member-group)
 
@@ -109,8 +105,8 @@ Layer Class               |   "Name"           |  Description
 
 Let's look more closely at some more of the layer parameters: displayPeriod, writeStep, triggerFlag, and phase. Movie has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to Movie, you can change the writeStep for "Recon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
 
-While writeStep has to do with how frequently PetaVision outputs to the .pvp file (this is the unique binary format used for
-PetaVision), the triggerFlag has more to do with the dynamics of the layers.  Notice only the "Recon" layer has a trigger flag and that the triggerLayerName = "Input".  This means that PetaVision will only process the convolution of the reconstruction after a new image is shown.  
+While writeStep has to do with how frequently OpenPV outputs to the .pvp file (this is the unique binary format used for
+OpenPV), the triggerFlag has more to do with the dynamics of the layers.  Notice only the "Recon" layer has a trigger flag and that the triggerLayerName = "Input".  This means that OpenPV will only process the convolution of the reconstruction after a new image is shown.  
 
 Normally, we would like to view the reconstruction after converging on a sparse approximation. This is where phase comes in. Phase determines the order of layers to update at a given timestep. To get the Recon from V1 before the new image makes its way to V1 and starts changing the sparse representation, we set phases as follows: 
 
@@ -127,7 +123,7 @@ For more details on the HyPerLayer parameters please read the documentation: [Hy
         
 The connections connect neurons to other neurons in different layers. Similar to layers, connections are all subclassed from their base class HyPerConn. Connections are where the 'learning' of an artificial neural network happens.
 
-Connections in PetaVision are always described in terms of their pre and postLayerName, their channel code, and their patch size (or receptive field). We use a naming convention of `[PreLayerName]To[PostLayerName]` but it is not required if you explicitly define the pre and post layer. 
+Connections in OpenPV are always described in terms of their pre and postLayerName, their channel code, and their patch size (or receptive field). We use a naming convention of `[PreLayerName]To[PostLayerName]` but it is not required if you explicitly define the pre and post layer. 
         
 The `channelCode` value determines if the connection is excitatory (0), inhibitory (1), or passive (-1).  In a typical ANN layer, we subtract the input of the inhibitory channel from the excitatory channel. Passive does not actually deliver any data to the post layer, but is useful when you want a connection to only learn weights.
 
@@ -147,7 +143,7 @@ For more details on the HyPerConn parameters please read the documentation: [HyP
 
 # 3. Learning Basis Vectors
 
-After generating the PetaVision parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice for the sake of this tutorial. We will be using the _BasicSystemTest_ executable.
+After generating the OpenPV parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice for the sake of this tutorial. We will be using the _BasicSystemTest_ executable.
 
 There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each (total of 32 cores). Make sure you have compiled _BasicSystemTests_ in Release mode.
 
@@ -160,11 +156,11 @@ The following is a list of typical run-time arguments that the toolbox accepts.
 
 Run-time flag            |       Description
 -------------------------|--------------------------------------------------------------
--p [/path/to/pv.params]  | Point PetaVision to your desired params file
--t [number]              | Declare number of CPU threads PetaVision should use
+-p [/path/to/pv.params]  | Point OpenPV to your desired params file
+-t [number]              | Declare number of CPU threads OpenPV should use
 -c [/path/to/Checkpoint] | Load weights and activities from the Checkpoint folder listed. Use colon seperated values for loading multiple batchwidths, e.g. -c checkpoint1/batchsweep_00:checkpoint2/batchsweep_01
 -d [number]              | Declare which GPU to use at an index; not essential, as it is automatically determined
--l [/path/to/log.txt]    | PetaVision will write out a log file to the path listed
+-l [/path/to/log.txt]    | OpenPV will write out a log file to the path listed
 -batchwidth [number]     | Specifies how to split up nbatch in data parallelism
 -rows [number]           | Specifies the number of rows to split up the model in model parallelism
 -columns [number]        | Specifies the number of columns to split up the model in model parallelism
@@ -173,7 +169,7 @@ This run will take some time to finish depending on your architecture, but you c
 
 # 4. Analysis
 
-PetaVision has tools to review the run in progress and after the experiment is finished. Various analysis scripts will either look in the output directory files or the checkpoint directory files. The main type of file you'll be examining are the '.pvp' files.  This is a PetaVision specific binary file type that saves space, can be read using python or matlab/octave, and can easily be loaded into PetaVision.
+OpenPV has tools to review the run in progress and after the experiment is finished. Various analysis scripts will either look in the output directory files or the checkpoint directory files. The main type of file you'll be examining are the '.pvp' files.  This is a OpenPV specific binary file type that saves space, can be read using python or matlab/octave, and can easily be loaded into OpenPV.
 
 In your output directory you should see a list of directories and a checkpoint folder. Here, each batch MPI process will write to its own output directory. In an individual folder, you will find the following files:
 
@@ -182,8 +178,8 @@ File or Folder/           |   Description
 `*.pvp`                   | All groups of the parameter file that has a writestep should be printed to a pvp file.
 `*_timescales.txt`        | Log of Error layer timescales
 `*.log`                   | Generated from -l flag
-`pv.params`               | PetaVision generated params file; removes all the comments; preferred for drawing diagrams
-`pv.params.lua`           | PetaVision generated base lua file.
+`pv.params`               | OpenPV generated params file; removes all the comments; preferred for drawing diagrams
+`pv.params.lua`           | OpenPV generated base lua file.
 `timestamps/`             | Files generated from the Movie layer to specify what image was read when
 
 Depending on how long you ran your experiment for and how frequently you set writeStep, the size of your .pvp files can range from kB to gB.  

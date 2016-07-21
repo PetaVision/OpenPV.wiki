@@ -61,7 +61,7 @@ To view the block diagram of the parameter file, run the draw tool.
 
 The visualization of the parameter file should look like so.
 
-![](https://raw.githubusercontent.com/PetaVision/OpenPV/master/demo/LCACifarDemo/input/LCA_Cifar.png)
+![](https://raw.githubusercontent.com/PetaVision/OpenPV/master/tutorials/LCACifar/input/LCA_Cifar.png)
 
 Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to
 `Input`. `Input` scales its values to `InputScaled`, which then passes its values to `InputError_V1` on the positive channel,

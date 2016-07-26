@@ -2,12 +2,13 @@
 This tutorial will walk you through implementing our modified LCA algorithm in OpenPV. You will learn a dictionary
 from the CIFAR dataset, and run analysis code on the output of the simulation.
 
-This tutorial assumes you have OpenPV and all dependencies downloaded and compiled with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
+This tutorial assumes you have OpenPV and all dependencies downloaded and built with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
 - [AWS Installation](https://github.com/PetaVision/OpenPV/wiki/AWS-Installation)
 - [Ubuntu Installation](https://github.com/PetaVision/OpenPV/wiki/Ubuntu-Installation)
 - [OS X Installation](https://github.com/PetaVision/OpenPV/wiki/OS-X-Installation)
+- [Building OpenPV](Building-and-Executing-PetaVision)
 
-All files referenced from this tutorial are available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/demo/LCACifarDemo).
+All files referenced from this tutorial are available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/tutorials/LCACifar).
 
 #Overview
 The topics of this tutorial will cover
@@ -35,57 +36,70 @@ $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
 $ tar -zxvf cifar-10-matlab.tar.gz
 ````````````````````````````
 
-The script extractCIFAR will call extractImagesOctave.m and parse the CIFAR dataset. Both scripts are located in the OpenPV repo: pv-core/mlab/HyPerLCA/
+The script extractCIFAR will extract the CIFAR images from the MATLAB .mat files.
 
 `````````````````````````````bash
-$ octave
-> cd cifar-10-batches-mat
-> addpath('OpenPV/pv-core/mlab/HyPerLCA/')
-> extractCIFAR
+cd scripts
+octave extractCIFAR.m
+cd ../
+
 `````````````````````````````
 
-Running the extractCIFAR dataset takes several minutes.  It creates folders named by each dataset, all the images in each
-dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image list paths into a file called _mixed_cifar.txt_.
+extractCIFAR takes several minutes.  It creates folders named by each dataset, all the images in each
+dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image paths into a file called _mixed_cifar.txt_.
 
-The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/demo/LCACifarDemo/input/LCA_Cifar.lua). All free parameters of the model are set at the top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
+The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/tutorials/LCACifar/input/LCA_Cifar.lua). The most relevant parameters of the model are set at the top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
 
-To generate a OpenPV friendly parameter file, simply run the command
+To generate a OpenPV friendly parameter file: 
 `````````````````bash
-lua input/LCA_Cifar.lua > LCA_CIFAR.generated.params
+cd input
+lua LCA_Cifar.lua > LCA_CIFAR.params
 `````````````````
 
 To view the block diagram of the parameter file, run the draw tool.
 `````````````````bash
-~/path/to/OpenPV/pv-core/python/draw LCA_CIFAR.generated.params
+../../../python/draw -l -p LCA_CIFAR.params
 `````````````````
 
 The visualization of the parameter file should look like so.
 
 ![](https://raw.githubusercontent.com/PetaVision/OpenPV/master/tutorials/LCACifar/input/LCA_Cifar.png)
 
-Let's summarize this diagram. During a run, OpenPV will grab an image path from our `mixed_cifar.txt` and send it to
-`Input`. `Input` scales its values to `InputScaled`, which then passes its values to `InputError_V1` on the positive channel,
-specified by the dotted green arrow, where the dotted specifies that the values are simply copied over.  `InputError_V1`
-receives a reconstructed image from the `V1` on the negative channel, specified by the red arrow. The bold arrow specifies that
-the connection is plastic, because that we will be applying a Hebbian learning rule to update the weights. `InputError_V1` sends its values to `V1` via a transpose (indicated by the dashed arrow). Finally, `V1` sends a copy of its reconstruction to `InputScaledRecon_V1` so that we can view what is being reconstructed. Connections with the same numbers on the diagram specify the same sets of weights, either transposed or cloned.
+ - `Input` takes images from 'mixed_cifar.txt', normalizes luminance, and passes its values to `InputError` on the positive channel, where the values are simply copied over.  
+ - `InputError` computes the difference between the input and the reconstruction from `InputRecon`, which drives the minimization of the sparse coding energy function in `V1`.
+ - The connection from `V1` to `InputError` is a plastic connection that uses a Hebbian learning rule to update weights in the direction of the gradient. 
 
 ## 2.1 Parameter files
-Most parameters of the model are abstracted out in the lua file to help readability. The generated parameter file will be verbose, and contains 3 important categories: 1) column, 2) layers, and 3) connections to simulate a cortical column, with neurons and axons/dendrites in the brain. This section is optional, and goes into details of various parameters of the generated parameter file.
+Lua allows for some abstraction of an OpenPV params file. The generated parameter file is verbose, and contains:
+1) one column (a container for the network where network-level parameters are specified) 
+2) layers (Perform computations)
+3) connections (Communicate information and perform transformations between layers)
+4) probes (record and save variables from the cost function - energy, reconstruction error, sparsity, etc)
+This section is optional, and goes into details of various parameters of the generated parameter file.
 
 ### 2.1.1 HyPerCol
 
-The column is the outermost wrapper of the simulation; all the layers are proportional to the column. The column sets up a bunch of key simulation details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters (relevant when using a normalized error layer, but we'll get to that soon enough). All of these parameters are fairly clearly identified but lets look at a few of the very important ones:
+The column is the outermost wrapper of the simulation; all the layers are proportional to the column. The column sets up a bunch of key simulation details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters.
+Here are a few of the important ones:
 
-HyPerCol Parameter    |  Description
-----------------------|--------------------------------------------------------------------
-`startTime`           |  sets where experiment starts; usually 0
-`stopTime`            |  sets how long to run experiment; (start - stop)/dt = number of timesteps
-`dt`                  |  how long a timestep; modulations possible with adaptive timestep 
-`outputPath`          |  sets directory path for experiment output
-`nx`                  |  x-dimensions of column; typically match to input image size
-`ny`                  |  y-dimensions of column; typically match to input image size
-`checkpointWriteDir`  |  sets directory path for experiment checkpoints; usually output/Checkpoints
-`dtAdaptFlag`         |  tells OpenPV to use the adaptive timestep parameters for normalized error layers
+HyPerCol Parameter         |  Description
+---------------------------|--------------------------------------------------------------------
+`startTime`                |  sets where experiment starts; usually 0
+`stopTime`                 |  sets how long to run experiment; (start - stop)/dt = number of timesteps
+`dt`                       |  length of timestep; modulations possible with adaptive timestep 
+`outputPath`               |  sets directory path for experiment output
+`nx`                       |  x-dimensions of column; typically match to input image size
+`ny`                       |  y-dimensions of column; typically match to input image size
+`checkpointWriteDir`       |  sets directory path for experiment checkpoints; usually output/Checkpoints
+`dtAdaptFlag`              |  tells OpenPV to use the adaptive timestep parameters for normalized error layers
+useAdaptMethodExp1stOrder  |  flag that enables first order exponential adaptation scheme
+dtAdaptController          |  uses a probe to control adaptation, in this case `V1EnergyProbe` (probes the energy of the network) 
+dtAdaptTriggerLayerName    |  uses a layer to trigger the reset of adaptation (in this case, when an new image is presented)
+dtScaleMax                 |  minimum value for the maximum time scale, regardless of tau_effective
+dtScaleMin                 |  default time scale to use after image flips or when energy is moving away from desired path
+dtChangeMax                |  determines fraction of tau_effective to which to set the time step, can be a small percentage as tau_eff can be huge
+dtChangeMin                |  percentage increase in the maximum allowed time scale whenever the time scale equals the current maximum
+dtMinToleratedTimeScale    |  maximum tolerated error 
 
 For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerCol.html#member-group)
 
@@ -97,31 +111,31 @@ Some important parameters to notice are nxScale, nyScale and nf since they set u
         
 Layer Class               |   "Name"           |  Description
 --------------------------|--------------------|------------------------------------------------
-`Movie`                   | `"Input"`          | loads image from imageListPath
-`ANNNormalizedErrorLayer` | `"InputError_V1"`  | computes residual error between Image and V1
-`HyPerLCALayer`           | `"V1"`             | makes a sparse representation of Image using LCA
-`ANNLayer`                | `"InputRecon_V1"`  | output for visualization
+`Movie`                   | `"Input"`          | loads image from inputPath
+`ANNLayer`                | `"InputError"`     | computes residual error between Input and V1
+`HyPerLCALayer`           | `"V1"`             | codes a sparse representation of Input using LCA
+`ANNLayer`                | `"InputRecon"`     | reconstruction of input, feeds back into error
 
 
-Let's look more closely at some more of the layer parameters: displayPeriod, writeStep, triggerFlag, and phase. Movie has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to Movie, you can change the writeStep for "Recon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
+Let's look more closely at some more of the layer parameters: displayPeriod, writeStep, triggerFlag, and phase. Movie has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to Movie, you can change the writeStep for "InputRecon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
 
-While writeStep has to do with how frequently OpenPV outputs to the .pvp file (this is the unique binary format used for
-OpenPV), the triggerFlag has more to do with the dynamics of the layers.  Notice only the "Recon" layer has a trigger flag and that the triggerLayerName = "Input".  This means that OpenPV will only process the convolution of the reconstruction after a new image is shown.  
+writeStep determines how frequently OpenPV outputs to the .pvp file (this is the unique binary format used for
+OpenPV). The triggerFlag specifies when a layer will update its activities. The default behavior is to update every time step. For example, the MomentumConn `V1ToInputError` has triggerLayerName = "Input".  This means that the connection will only update its weights when `Input` presents a new image.  
 
-Normally, we would like to view the reconstruction after converging on a sparse approximation. This is where phase comes in. Phase determines the order of layers to update at a given timestep. To get the Recon from V1 before the new image makes its way to V1 and starts changing the sparse representation, we set phases as follows: 
+Normally, we would like to view the reconstruction after converging on a sparse approximation. This is where phase comes in. Phase determines the order of layers to update at a given timestep. In this tutorial, the phases are fairly straightforward, however there might be cases when a different behavior is desired. 
 
-Layer Class               |  "Name"      |  Phase
---------------------------|--------------|------------
-`Movie`                   | `"Image"`    |    0
-`ANNNormalizedErrorLayer` | `"Error"`    |    1
-`HyPerLCALayer`           | `"V1"`       |    2
-`ANNLayer`                | `"Recon"`    |    1
+Layer Class               |  "Name"        |  Phase
+--------------------------|----------------|------------
+`Movie`                   | `"Input"`      |    0
+`ANNLayer`                | `"InputError"` |    1
+`HyPerLCALayer`           | `"V1"`         |    2
+`ANNLayer`                | `"InputRecon"` |    3
 
 For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerLayer.html#member-group)
 
 ### 2.1.3 HyPerConn
         
-The connections connect neurons to other neurons in different layers. Similar to layers, connections are all subclassed from their base class HyPerConn. Connections are where the 'learning' of an artificial neural network happens.
+The connections connect neurons to other neurons in different layers. Similar to layers, connections are all subclassed from their base class HyPerConn. Connections can learn weights, transform, and scale data from one layer to another. 
 
 Connections in OpenPV are always described in terms of their pre and postLayerName, their channel code, and their patch size (or receptive field). We use a naming convention of `[PreLayerName]To[PostLayerName]` but it is not required if you explicitly define the pre and post layer. 
         
@@ -134,22 +148,23 @@ roles in this experiment:
 
 Connection Class    |  "Name"          |   Description
 --------------------|------------------|-------------------------------------------
-`HyPerConn`         | `"InputToError"` | Base connection, used to copy input to error
+`RescaleConn`       | `"InputToError"` | Copies and scales the input to the error layer
+`TransposeConn`     | `"ErrorToV1"`    | Transposes (flips pre/post) the V1ToError weights
 `MomentumConn`      | `"V1ToError"`    | A learning connection that uses a momentum learning rate
-`TransposeConn`     | `"ErrorToV1"`    | Transposes (flips pre/post) the original V1ToError weights
-`CloneKernelConn`   | `"V1ToRecon"`    | Clones V1toError weights to send to reconstruction
+`CloneConn`         | `"V1ToRecon"`    | Clones V1toError weights to send to reconstruction
+`IdentConn`         | `"ReconToError"` | Copies the reconstruction activities to the error layers negative channel
 
 For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerConn.html#member-group)
 
-# 3. Learning Basis Vectors
+# 3. Learning a Dictionary
 
-After generating the OpenPV parameter file, we can now start the run. While most runs are done using custom executables, as various projects can implement their own layers and connections, any executable in _PVSystemTests_ will suffice for the sake of this tutorial. We will be using the _BasicSystemTest_ executable.
+After generating the OpenPV parameter file, we can now start the run. Here we use one of the system test executables (_BasicSystemTest_) to run the model (Later releases will have a dedicated executable).
 
-There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism, where we will run several independent models (with the exception of the basis vectors themselves). For example, here, we will run with a batch size of 32 onto 4 MPI processes, making each MPI process run with 8 batches each (total of 32 cores). Make sure you have compiled _BasicSystemTests_ in Release mode.
+There are several ways to run in parallel. As the CIFAR dataset is small, model parallelism (where we split the image up) will not be an optimal way to parallelize. Instead, we will use data parallelism. We will run with a batch size (nbatch in the parameter file) of 32 onto 4 MPI processes, making each MPI process run with 8 batches each. With a -t of 2, the run will use 4 cores with 2 threads per core (8 hyper-threaded cores). Make sure you have compiled _BasicSystemTests_ in Release mode. You can modify np, batchwidth, and t in the command to match your systems architecture. The nbatch parameter in the params file specifies how many frames are used for a weight update, and how many frames will be loaded into GPU memory at once (if you are using CUDA). These frames will be distributed according to batchwidth and number of mpi processes at runtime. 
 
+To run the network (assuming you are still in the input directory of the LCACifar directory, and OpenPV is built in a directory 'build' in the parent directory of the OpenPV repository):
 ``````````````````````````````bash
-cd path/to/OpenPV
-mpirun -np 4 PVSystemTests/BasicSystemTest/Release/BasicSystemTest -p demo/LCACifarDemo/input/LCA_Cifar.generated.params -batchwidth 4 -l demo/LCACifarDemo/CifarRun.log -t 8
+mpirun -np 4 ../../../../build/tests/BasicSystemTest/Release/BasicSystemTest -p LCA_Cifar.params -batchwidth 4 -l ../CifarRun.log -t 2
 ``````````````````````````````
 
 The following is a list of typical run-time arguments that the toolbox accepts.
@@ -169,14 +184,15 @@ This run will take some time to finish depending on your architecture, but you c
 
 # 4. Analysis
 
-OpenPV has tools to review the run in progress and after the experiment is finished. Various analysis scripts will either look in the output directory files or the checkpoint directory files. The main type of file you'll be examining are the '.pvp' files.  This is a OpenPV specific binary file type that saves space, can be read using python or matlab/octave, and can easily be loaded into OpenPV.
+OpenPV writes its output to binary '.pvp' files, and the output of probes to text files. OpenPV has tools for reading these data structures into MATLAB/Octave or Python. 
 
-In your output directory you should see a list of directories and a checkpoint folder. Here, each batch MPI process will write to its own output directory. In an individual folder, you will find the following files:
+In your output directory you should see a list of batch directories and a checkpoint folder. Here, each batch MPI process will write to its own output directory. In an individual batch folder, you will find the following files:
 
 File or Folder/           |   Description
 --------------------------|-----------------------------------------------------------------
 `*.pvp`                   | All groups of the parameter file that has a writestep should be printed to a pvp file.
 `*_timescales.txt`        | Log of Error layer timescales
+`V1EnergyProbe.txt`       | Log of the LCA energy (loss) values
 `*.log`                   | Generated from -l flag
 `pv.params`               | OpenPV generated params file; removes all the comments; preferred for drawing diagrams
 `pv.params.lua`           | OpenPV generated base lua file.
@@ -188,21 +204,19 @@ Navigate to one of the checkpoints, and you will see a subdirectory structure si
 
 ## 4.1 Reading PVP Files
 
-We provide basic tools for reading various types of .pvp files in both Matlab/Octave and Python. In this tutorial, we will be using the octave tools for analysis. As a simple analysis case, lets view the original image and reconstruction. First off, we would like to add the utilities path to your octave path. The easiest way to do this is to append it to your .octaverc.
-````````````````bash
-echo "addpath('~/path/to/OpenPV/pv-core/mlab/util/')" >> ~/.octaverc
-````````````````
+We provide basic tools for reading various types of .pvp files in both MATLAB/Octave and Python. In this tutorial, we will be using the octave tools for analysis. As a simple analysis case, lets view the original image and reconstruction.
 
-Next, navigate to your output folder.
+Navigate to your output folder.
 ````````````````bash
-cd ~/path/to/OpenPV/demo/LCACifarDemo/output/batchsweep_00
+cd OpenPV/tutorials/LCACifar/output/batchsweep_00
 octave
 ````````````````
 
-Next, lets read the original image and reconstruction pvp files.
+In Octave, add OpenPV's utilities to the Octave path and read the data from the original image and reconstruction pvp files.
 ````````````````matlab
-[inputData, inputHdr] = readpvpfile('InputScaled.pvp');
-[reconData, reconHdr] = readpvpfile('InputRecon_V1.pvp');
+addpath('../../../../mlab/util/')
+[inputData, inputHdr] = readpvpfile('Input_0.pvp');
+[reconData, reconHdr] = readpvpfile('InputRecon_0.pvp');
 ````````````````
 
 If we take a look at the header, we can find various information about the file that is useful for analysis scripts.
@@ -227,7 +241,7 @@ inputHdr
 %    kx0 = 0
 %    ky0 = 0
 %    nbatch =  8
-%    nbands =  72
+%    nbands =  1200
 %    time = 0
 ````````````````
 
@@ -236,7 +250,7 @@ Note that your header may look a little different, specifically, your nbands (nu
 `````````````````matlab
 size(inputData)
 % ans =
-%   72    1
+%   1200    1
 inputData{10}.time
 % ans =  8000
 size(inputData{10}.values)
@@ -247,38 +261,34 @@ size(inputData{10}.values)
 As you can see, inputData contains a cell array of the number of total frames. Each element contains a timestamp and the data. Note how the size of the data structure matches that of the header. Lets see what the images look like.
 
 ````````````````matlab
-% Extract and flip image, as PV stores values as [x, y, f], and matlab is expecting [y, x, f]
-inputImage = permute(inputData{10}.values, [2, 1, 3]);
-reconImage = permute(reconData{10}.values, [2, 1, 3]);
-% Scale images to be between 0 and 1
-inputImage = (inputImage - min(inputImage(:)))/(max(inputImage(:))-min(inputImage(:)));
-reconImage = (reconImage - min(reconImage(:)))/(max(reconImage(:))-min(reconImage(:)));
-%Print images
+% Extract, contrast stretch, and transpose image, as PV stores values as [x, y, f], and matlab is expecting [y, x, f]
+inputImage = (permute(imadjust(inputData{1}.values, [min(inputData{1}.values(:)), max(inputData{1}.values(:))]), [2,1,3]));
+reconImage = (permute(imadjust(reconData{1}.values, [min(reconData{1}.values(:)), max(reconData{1}.values(:))]), [2,1,3]));
+concatenated = imresize(horzcat(inputImage, reconImage), 2);
+% Plot Images
 figure;
-imshow(inputImage);
-figure;
-imshow(reconImage);
+imshow(concatenated);
 ````````````````
 
-As you should be able to see, the reconstruction looks similar to the original image, but since we only took the 10th image into the model, the error is quite high.
+As you should be able to see, the reconstruction looks similar to the original image, but since we only took the 1st inputImage from the run, the error is quite high (the weights have not yet started to learn). You can use a different frame index (inputData{n}) to look at different frames - up to nbands - which is the current number of frames in the pvp file.  
 
 ## 4.2 Run automated analysis script
 
-There exists an automated analysis scripted located in _~/path/to/OpenPV/demo/LCACifarDemo/scripts/analysis.m_. To run the script,:
+There is an analysis script in _OpenPV/tutorials/LCACifar/scripts/analysis.m_ that plots various aspects of this models output automatically. To run the script:
 
 ```````````````bash
-cd ~/path/to/OpenPV/demo/LCACifarDemo/scripts/
+cd OpenPV/tutorials/LCACifar/scripts/
 octave analysis.m
 ```````````````
 
-This script will create several directories in the output folder specified at the top of the script. The script is set up to write to ~/path/to/OpenPV/demo/LCACifar/output/batchsweep_00/.
+This script will create several directories in the output folder specified at the top of the script. The script is set up to write to OpenPV/tutorials/LCACifar/output/batchsweep_00/.
 
 Analysis Folder           |   Description
 --------------------------|-----------------------------------------------------------------
 nonSparse                 | Shows the reconstruction error in RMS, or std(error)/l2norm(input), read from output directory
 Sparse                    | Shows sparsity values of V1, read from output directory
 weights_movie             | Shows learned weights, read from checkpoint directories
-Recons                    | Shows the original image on top and the reconstructed image on bottom, read from output directory
+Recons                    | Shows the original inputImage on top and the reconstructed inputImage on bottom, read from output directory
 
 
 #Comments / Questions?

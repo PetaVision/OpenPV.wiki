@@ -26,11 +26,12 @@ there is no triggering.
 It is only read if triggerLayerName is set.  Default is 0.
 * `baseMax` is the HyPerCol dtScaleMax parameter.  Default is 1.
 * `baseMin` is the HyPerCol dtScaleMin parameter.  Default is 1.
-* `dtMinToleratedTimeScale` is the HyPerCol parameter of the same name.  Default is 0.0001.
 * `tauFactor` is the HyPerCol dtChangeMax parameter.  Default is 1.
 * `growthFactor` is the HyPerCol dtChangeMin parameter.  Default is 1.
 * `writeTimeScales` is the HyPerCol writeTimescales flag.  Default is true.
 * `writeTimeScaleFieldnames` is the HyPerCol flag of the same name.  Default is true.
+
+Note that `dtAdaptFlag`, `dtScaleMax2`, and `dtMinToleratedTimeScale` have been removed entirely.
 
 Finally, add the parameter `adaptiveTimeScaleProbe`, with the name of the new AdaptiveTimeScaleProbe,
 to each HyPerLCALayer, MomentumLCALayer and ISTALayer in the column.
@@ -38,124 +39,117 @@ to each HyPerLCALayer, MomentumLCALayer and ISTALayer in the column.
 For example, if the old params file has
 ~~~~~~~~
 HyPerCol "column" = {
-   nx = 60;
-   ny = 60;
-   nbatch = 1;
-   dt = 1.0;
-   dtAdaptController = "TotalEnergyProbe";
-   useAdaptMethodExp1stOrder = true;
-   dtScaleMax = 5;
-   dtScaleMin = 0.125;
-   dtChangeMax = 0.05;
-   dtChangeMin = 0;
-   dtMinToleratedTimeScale = 0.0001;
-   writeTimescales = true;
-   randomSeed = 1234567890;
-   startTime = 0.0;
-   stopTime = 10.0;
-   progressInterval = 1.0;
-   errorOnNotANumber = false;
-   writeProgressToErr = false;
-   verifyWrites = true;
-   outputPath = "output/";
-   printParamsFilename = "pv.params";
-   initializeFromCheckpointDir = "";
-   checkpointWrite = true;
-   checkpointWriteDir = "checkpoints";
-   checkpointWriteTriggerMode = "step";
-   checkpointWriteStepInterval = 1;
-   deleteOlderCheckpoints = false;
-   suppressNonplasticCheckpoints = false;
-   checkpointIndexWidth = -1;
+    nx = 1024;
+    ny = 256;
+    nbatch = 1;
+    dt = 1;
+    dtAdaptFlag = true;
+    dtAdaptController = "S1EnergyProbe";
+    useAdaptMethodExp1stOrder = true;
+    dtAdaptTriggerOffset = 0;
+    dtAdaptTriggerLayerName = "Image";
+    dtScaleMax = 0.011;
+    dtScaleMin = 0.01;
+    dtChangeMax = 0.1;
+    dtChangeMin = 0.01;
+    dtMinToleratedTimeScale = 0;
+    writeTimescales = true;
+    writeTimeScaleFieldnames = true;
+    randomSeed = 1234567890;
+    startTime = 0.0;
+    stopTime = 250000000;
+    progressInterval = 50;
+    errorOnNotANumber = false;
+    writeProgressToErr = true;
+    verifyWrites = false;
+    outputPath = "output/";
+    printParamsFilename = "pv.params";
+    initializeFromCheckpointDir = "";
+    checkpointWrite = false;
 };
 ...
-HyPerLCALayer "V1" = {
-    nxScale                             = 0.5;
-    nyScale                             = 0.5;
-    nf                                  = 32;
-    phase                               = 2;
-    mirrorBCflag                        = false;
-    valueBC                             = 0;
-    InitVType                           = "UniformRandomV";
-    minV                                = -1;
-    maxV                                = 0.1;
-    triggerLayerName                    = NULL;
-    writeStep                           = 1;
-    initialWriteTime                    = 0; // 1.44e+06;
-    sparseLayer                         = true;
-    writeSparseValues                   = true;
-    updateGpu                           = false;
-    VThresh                             = 0.025;
-    AMin                                = 0;
-    AMax                                = infinity;
-    AShift                              = 0;
-    VWidth                              = 0.025;
-    clearGSynInterval                   = 0;
-    timeConstantTau                     = 100;
-    selfInteract                        = true;
+HyPerLCALayer "S1" = {
+    clearGSynInterval = 0;
+    valueBC = 0;
+    mirrorBCflag = false;
+    timeConstantTau = 200;
+    AMin = 0;
+    selfInteract = true;
+    InitVType = "ConstantV";
+    phase = 2;
+    nyScale = 0.5;
+    valueV = 0.05;
+    AMax = infinity;
+    nxScale = 0.5;
+    writeStep = -1;
+    writeSparseValues = true;
+    nf = 64;
+    initialWriteTime = 100000;
+    sparseLayer = true;
+    initializeFromCheckpointFlag = false;
+    VThresh = 0.05;
+    AShift = 0;
+    VWidth = 0;
+    updateGpu = false;
 };
 ~~~~~~~~
 then the new params file should have
 ~~~~~~~~
 HyPerCol "column" = {
-   nx = 60;
-   ny = 60;
-   nbatch = 1;
-   dt = 1.0;
-   randomSeed = 1234567890;
-   startTime = 0.0;
-   stopTime = 10.0;
-   progressInterval = 1.0;
-   errorOnNotANumber = false;
-   writeProgressToErr = false;
-   verifyWrites = true;
-   outputPath = "output/";
-   printParamsFilename = "pv.params";
-   initializeFromCheckpointDir = "";
-   checkpointWrite = true;
-   checkpointWriteDir = "checkpoints";
-   checkpointWriteTriggerMode = "step";
-   checkpointWriteStepInterval = 1;
-   deleteOlderCheckpoints = false;
-   suppressNonplasticCheckpoints = false;
-   checkpointIndexWidth = -1;
+    nx = 1024;
+    ny = 256;
+    nbatch = 1;
+    dt = 1;
+                                                   // several params removed
+    randomSeed = 1234567890;
+    startTime = 0.0;
+    stopTime = 250000000;
+    progressInterval = 50;
+    errorOnNotANumber = false;
+    writeProgressToErr = true;
+    verifyWrites = false;
+    outputPath = "output/";
+    printParamsFilename = "pv.params";
+    initializeFromCheckpointDir = "";
+    checkpointWrite = false;
 };
 ...
-HyPerLCALayer "V1" = {
-    nxScale                             = 0.5;
-    nyScale                             = 0.5;
-    nf                                  = 32;
-    phase                               = 2;
-    mirrorBCflag                        = false;
-    valueBC                             = 0;
-    InitVType                           = "UniformRandomV";
-    minV                                = -1;
-    maxV                                = 0.1;
-    triggerLayerName                    = NULL;
-    writeStep                           = 1;
-    initialWriteTime                    = 0; // 1.44e+06;
-    sparseLayer                         = true;
-    writeSparseValues                   = true;
-    updateGpu                           = false;
-    VThresh                             = 0.025;
-    AMin                                = 0;
-    AMax                                = infinity;
-    AShift                              = 0;
-    VWidth                              = 0.025;
-    clearGSynInterval                   = 0;
-    timeConstantTau                     = 100;
-    selfInteract                        = true;
-    adaptiveTimeScaleProbe              = "AdaptiveTimeScales";
+HyPerLCALayer "S1" = {
+    clearGSynInterval = 0;
+    valueBC = 0;
+    mirrorBCflag = false;
+    timeConstantTau = 200;
+    AMin = 0;
+    selfInteract = true;
+    InitVType = "ConstantV";
+    phase = 2;
+    nyScale = 0.5;
+    valueV = 0.05;
+    AMax = infinity;
+    nxScale = 0.5;
+    writeStep = -1;
+    writeSparseValues = true;
+    nf = 64;
+    initialWriteTime = 100000;
+    sparseLayer = true;
+    initializeFromCheckpointFlag = false;
+    VThresh = 0.05;
+    AShift = 0;
+    VWidth = 0;
+    updateGpu = false;
+    adaptiveTimeScaleProbe = "AdaptiveTimeScales"; // new parameter
 };
 ...
-AdaptiveTimeScaleProbe "AdaptiveTimeScales" = {
-   targetName = "TotalEnergyProbe";
-   probeOutputFile = "AdaptiveTimeScales.txt";
-   baseMax = 5; // formerly dtScaleMax
-   baseMin = 0.125; // formerly dtScaleMin
-   tauFactor = 0.05; // formerly dtChangeMax
-   growthFactor = 0; // formerly dtChangeMin
-   dtMinToleratedTimeScale = 0.0001;
-   writeTimeScales = true; // formerly writeTimescales
+AdaptiveTimeScaleProbe "AdaptiveTimeScales" = {    // new parameter group
+    targetName = "S1EnergyProbe";                  // formerly dtAdaptController
+    probeOutputFile = "AdaptiveTimeScales.txt";
+    triggerLayerName = "Image";                    // formerly dtAdaptTriggerLayerName
+    triggerOffset = 0;                             // formerly dtAdaptTriggerOffset
+    baseMax = 0.011;                               // formerly dtScaleMax
+    baseMin = 0.01;                                // formerly dtScaleMin
+    tauFactor = 0.1;                               // formerly dtChangeMax
+    growthFactor = 0.01;                           // formerly dtChangeMin
+    writeTimeScales = true;                        // formerly writeTimeScales
+    writeTimeScaleFieldnames = true;
 };
 ~~~~~~~~

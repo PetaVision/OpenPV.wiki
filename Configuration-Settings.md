@@ -6,6 +6,11 @@ specify settings on the command line than to set up a config file.
 
 ## Configuration Settings
 
+The configuration settings are listed below. Each setting is either
+boolean, integer, or string. Boolean arguments must be either `true` or `false`;
+integer arguments must be an integer (more technically, a string understood by
+the std::stoi library function).
+
 * RequireReturn (boolean). If true, the Communicator will pause during
 initialization, and wait for the return key to be pressed (more technically,
 it waits until the getc library function returns a linefeed). If false, the
@@ -41,7 +46,7 @@ If a single value is specified, all processes will use that GPU device.
 If more than one value is specified, processes will cycle through the
 list according to their rank.
 
-* RandomSeed (numeric). This specifies the base random seed for the column.
+* RandomSeed (integer). This specifies the base random seed for the column.
 Layers, connections, and other objects that use random numbers obtain
 a random seed based on this random seed. Seeding random number generators
 is handled at the column level to help ensure independence and reproducibility.
@@ -65,33 +70,34 @@ the older run; however, this assumption is not set or enforced. It is an error
 to set both the Restart flag (above) and the CheckpointReadDirectory.
 The default is empty.
 
-* NumThreads (numeric). The number of OpenMP threads for each process to use.
+* NumThreads (integer). The number of OpenMP threads for each process to use.
 The default is the number of available processes (as returned by the OpenMP
 omp\_max\_get\_threads() library function) divided by the number of
 MPI processes in the column. Note that the default will underutilize the
 machines' capability if the run is spread across several machines.
+The default can also be specified by using the argument `-`.
 
-* NumColumns (numeric). Specifies the number of MPI processes in the x-direction
+* NumColumns (integer). Specifies the number of MPI processes in the x-direction
 for the MPI arrangement. See [MPI-in-PetaVision] for more details on the
 MPI arrangement. The default is 1.
 
-* NumRows (numeric). Specifies the number of MPI processes in the y-direction
+* NumRows (integer). Specifies the number of MPI processes in the y-direction
 for the MPI arrangement. See [MPI-in-PetaVision] for more details on the
 MPI arrangement. The default is 1.
 
-* BatchWidth (numeric). Specifies the number of MPI processes in the batch
+* BatchWidth (integer). Specifies the number of MPI processes in the batch
 direction. See [MPI-in-PetaVision] for more details on the MPI arrangement.
 The default is 1.
 
-* CheckpointCellNumColumns (numeric). Specifies the number of MPI processes
+* CheckpointCellNumColumns (integer). Specifies the number of MPI processes
 in the x-direction for one input/output MPI block. See [MPI-in-PetaVision] for
 more details on input/output MPI blocks. The default is the value of NumColumns.
 
-* CheckpointCellNumRows (numeric). Specifies the number of MPI processes
+* CheckpointCellNumRows (integer). Specifies the number of MPI processes
 in the y-direction for one input/output MPI block. See [MPI-in-PetaVision] for
 more details on input/output MPI blocks. The default is the value of NumRows.
 
-* CheckpointCellBatchDimension (numeric). Specifies the number of MPI processes
+* CheckpointCellBatchDimension (integer). Specifies the number of MPI processes
 in the batch direction for one input/output MPI block. See [MPI-in-PetaVision]
 for more details on input/output MPI blocks. The default is the value
 of BatchWidth.
@@ -169,5 +175,9 @@ the command line cannot specify both a `-r` and `-c` option.
 * `-rows n`: corresponds to `NumRows:n`.
 
 * `-batchwidth n`: corresponds to `BatchWidth:n`.
+
+* `-t n`: corresponds to `NumThreads:n`.
+
+* `-t` without an integer argument following corresponds to `NumThreads:-`.
 
 * `-n`: corresponds to `DryRun:true`.

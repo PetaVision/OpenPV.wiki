@@ -132,7 +132,7 @@ ignored, except for `--require-return`; if present this argument replaces
 RequireReturn to true regardless of its value in the config file. The order
 in which settings are specified does not matter.
 
-## Specifying settings on the command line.
+## Specifying settings on the command line
 
 If the first argument does begin with a hyphen, the config settings are defined
 on the command line and a config file is not used. Not all config settings are

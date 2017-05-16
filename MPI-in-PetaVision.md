@@ -1,4 +1,4 @@
-## Arrangement of MPI processes.
+## Arrangement of MPI processes
 
 PetaVision uses MPI in two different ways: parallelizing across a batch,
 or splitting layers in the x- and y- directions. This page describes the use
@@ -29,7 +29,7 @@ Then in the example shown in the diagram, each MPI process takes a 64-pixel by
 Note that if the layer were 256-by-50, it would be an error because `NumRows`=4
 is not a divisor of 50.
 
-## Input/Output MPI blocks.
+## Input/Output MPI blocks
 
 The default input/output scheme for PVP files is that the entire column,
 across all batch elements is written to a single PVP file and read from

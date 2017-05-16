@@ -4,7 +4,7 @@ PetaVision uses MPI in two different ways: parallelizing across a batch,
 or splitting layers in the x- and y- directions. This page describes the use
 of MPI in PetaVision.
 
-<src img="ioblock.png" alt="Illustration of 3D arrangement of MPI processes">
+<img src="ioblock.png" alt="Illustration of 3D arrangement of MPI processes">
 
 The diagram illustrates that MPI processes are arranged in a 3-dimensional
 block. The dimensions of this block are coverned by the config file settings
@@ -53,7 +53,7 @@ divided into smaller 4-by-1-by-2 blocks, as shown by the shading in the
 diagram. Note that the values refer to the size of the individual block,
 not the number of blocks in the overall MPI arrangement.
 
-<src img="ioblockshaded.png" alt="Illustration of 3D arrangement of MPI processes">
+<img src="ioblockshaded.png" alt="Illustration of 3D arrangement of MPI processes">
 
 The default value for each CheckpointCell config setting is the corresponding
 dimension of the overall MPI arrangement; that is, there is a single

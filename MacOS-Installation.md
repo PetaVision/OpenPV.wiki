@@ -87,7 +87,7 @@ To make use of the OpenMP threading in PetaVision you will need an OpenMP-compat
 Clang versions 3.7.0 and later support OpenMP, but Xcode is still behind this version.
 Here are instructions to download the most recent version of clang.
 
-###Install the OMP-compatible version of Clang ###############
+### Install the OMP-compatible version of Clang
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
 brew install llvm

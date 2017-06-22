@@ -39,7 +39,7 @@ by projects to link to the libpv library and to the core header files.
 **PV\_OPENMP\_COMPILER\_FLAG**: If PV\_USE\_OPENMP\_THREADS is on, this flag will be
 passed as an argument to the compiler.  For GNU-GCC, it should be `-fopenmp`.
 For the clang/OpenMP installation described in the
-[OS X installation](OS-X-Installation) page, use `-fopenmp=libiomp5`.
+[MacOS installation](MacOS-Installation) page, use `-fopenmp=libiomp5`.
 Note that the version of clang supplied by Apple's Xcode is not compatible
 with OpenMP (as of Xcode version 7.1).
 

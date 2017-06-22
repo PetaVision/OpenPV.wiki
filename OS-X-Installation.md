@@ -2,6 +2,8 @@ This is a tutorial on getting PetaVision installed and running on OS X, assuming
 need an admin account (for installing packages with sudo). Tested on OS X 10.10.5 (Yosemite). If you have an NVIDIA card and
 upgrade to Yosemite, you will need to reinstall CUDA.
 
+*Note: this page has been superseded by [instructions](Mac-OS-Installation) for installing under macOS 10.12.5 (Sierra).*
+
 Requirements
 ----------------------------------
 - OS X

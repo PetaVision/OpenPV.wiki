@@ -5,7 +5,7 @@ from the CIFAR dataset, and run analysis code on the output of the simulation.
 This tutorial assumes you have OpenPV and all dependencies downloaded and built with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
 - [AWS Installation](https://github.com/PetaVision/OpenPV/wiki/AWS-Installation)
 - [Ubuntu Installation](https://github.com/PetaVision/OpenPV/wiki/Ubuntu-Installation)
-- [OS X Installation](https://github.com/PetaVision/OpenPV/wiki/OS-X-Installation)
+- [MacOS Installation](https://github.com/PetaVision/OpenPV/wiki/MacOS-Installation)
 - [Building OpenPV](Building-and-Executing-PetaVision)
 
 All files referenced from this tutorial are available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/tutorials/LCACifar).

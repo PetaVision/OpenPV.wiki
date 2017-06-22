@@ -1,0 +1,136 @@
+This is a tutorial on getting PetaVision installed and running on macOS, assuming you have a clean installation of macOS. You will
+need an admin account (for installing packages with sudo). Tested on macOS 10.12.5 (Sierra). If you have an NVIDIA card and
+upgrade to Sierra, you will need to reinstall CUDA.
+
+Requirements
+----------------------------------
+- macOS
+- sudo access
+
+Required installations
+----------------------------------
+- Xcode and Xcode command line tools
+- Homebrew
+- GDAL
+
+Optional installations
+----------------------------------
+- OpenMPI (to take advantage of MPI parallelization)
+- CUDA and cuDNN (to take advantage of CUDA GPU acceleration)
+- A C/C++ compiler with OpenMP capabilities (to take advantage of OpenMP parallelization)
+- Octave (to use the m-files in the mlab directory for analysis)
+
+Xcode
+----------------------------------
+Xcode is needed to install Homebrew and C/C++ compilers. Here's how to get it.
+- Go to the Apple App Store and search for Xcode
+- Click 'GET', then 'INSTALL'. Put in your Apple ID information
+- After it's installed, we need to accept the Xcode license.
+   + Run the Xcode application
+   + Follow the onscreen prompt until you see the main Xcode screen
+   + Exit Xcode
+- We also need command line tools for Xcode
+   + Go into a terminal and execute the following command
+
+~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
+xcode-select --install
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   + Follow the onscreen prompt to install command line tools.
+
+
+Homebrew
+----------------------------------
+Homebrew is a package manager for macOS, which we will use for many of PetaVision's dependencies. Additional information can be found at <http://brew.sh>
+To install homebrew:
+
+~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
+ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Initialization
+----------------------------------
+
+~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
+brew update
+brew install cmake
+
+# optionally, to install wget (needed if a Movie layer will get frames from URLs):
+brew install wget
+
+# optionally, to install OpenMPI:
+brew install open-mpi
+
+# optionally, to install Octave using homebrew
+brew cask install xquartz
+brew install gnuplot --with-x11
+brew tap homebrew/science
+brew install octave --build-from-source
+
+# optionally, to use mermaid-based tool for drawing diagrams of params files:
+brew install npm
+npm install -g phantomjs@1.9
+npm install -g mermaid@0.4.0
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Note: if you install octave, the command `brew install octave --build-from-source`
+can take some time to execute.  However, without the build-from-source option, the octave
+binary that gets downloaded hardcodes specific versions of some dependencies,
+and in some cases the hardcoded version is out-of-date.
+
+If you want to take advantage of OpenMP threading, see below.
+
+OpenMP-compatible Clang (optional)
+----------------------------------
+Currently (macOS Sierra 10.12.5 and Xcode 8.3.3), the version of Clang installed by Xcode does not support OpenMP.
+The program installed by Xcode as gcc is also Clang, not GNU-GCC (as can be verified by running gcc --version).
+To make use of the OpenMP threading in PetaVision you will need an OpenMP-compatible compiler. 
+Clang versions 3.7.0 and later support OpenMP, but Xcode is still behind this version.
+Here are instructions to download the most recent version of clang.
+
+###Install the OMP-compatible version of Clang ###############
+
+~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
+brew install llvm
+cd /usr/local/lib
+ln -s ../Cellar/llvm/4.0.0_1/lib/libiomp5.dylib libiomp5.dylib
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The OpenMP-compatible clang compilers are in the directory `/usr/local/opt/llvm/bin`,
+as `clang` and `clang++`. To use them instead of the Xcode-supplied clang and clang++
+from the command line, you may want to add this directory to your PATH environment
+variable. 
+
+Make a note that when you run ccmake, below, you will need to set the C++ and C compilers to
+`/usr/local/opt/llvm/bin/clang++` and `/usr/local/opt/llvm/bin/clang`.
+
+CUDA and NVIDIA Driver (optional):
+----------------------------------
+To take advantage of CUDA/cuDNN GPU acceleration your Macintosh needs to have an NVIDIA card with compute capabilities 3.0 or above. To find which video card you have, go to "About This Mac" under the Apple menu, select "System Report..." and then Graphics/Displays in the Hardware section.  Check at <https://developer.nvidia.com/cuda-gpus> to see if your video card supports CUDA.
+NVIDIA drivers are included with the cuda download. To install cuda:
+- Go to <https://developer.nvidia.com/cuda-downloads>
+- Select Mac OS X, and then your version of OS X and download the local installer .dmg
+- If the .dmg does not automatically open, double-click the .dmg file to mount the CUDAMacOSXInstaller disk.
+- Open the CUDAMacOSXInstaller/CUDAMacOSXInstaller app on that disk and follow the onscreen instructions.
+- Open the downloaded .pkg file and follow the onscreen instructions.
+  On the Select Packages To Install page, make sure to select cuda driver and cuda toolkit.
+
+
+cuDNN (optional)
+----------------------------------
+Go to <https://developer.nvidia.com/cuDNN> and click Download at the bottom.
+Register with NVIDIA developers if need be, and wait for confirmation.
+Download the OS X version of cuDNN
+(Optional: if you have access to NMC's compuneuro, grab it from here: `/nh/compneuro/Data/cuDNN`)
+
+
+Checking Out and Installing PetaVision:
+----------------------------------
+
+~~~~~~~~~~~~~~~~~~~~{.sh}
+cd ${HOME}
+git clone https://github.com/PetaVision/OpenPV
+~~~~~~~~~~~~~~~~~~~~
+
+To [build PetaVision and run the system tests](Building-and-Executing-PetaVision),
+please see [this page](Building-and-Executing-PetaVision).

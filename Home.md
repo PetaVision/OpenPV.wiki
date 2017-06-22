@@ -6,7 +6,7 @@ high-performance multi-core, multi-node computer architectures.
 To install PetaVision on your machine, use one of the following instructions for your set-up:
 - [AWS Installation](https://github.com/PetaVision/OpenPV/wiki/AWS-Installation)
 - [Ubuntu Installation](https://github.com/PetaVision/OpenPV/wiki/Ubuntu-Installation)
-- [OS X Installation](https://github.com/PetaVision/OpenPV/wiki/OS-X-Installation)
+- [MacOS Installation](https://github.com/PetaVision/OpenPV/wiki/MacOS-Installation)
 
 --------------------------------
 If you have some knowledge of artificial neural networks and want to see how to get PetaVision up and running, please look at our

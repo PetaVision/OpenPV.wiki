@@ -11,7 +11,6 @@ Required installations
 ----------------------------------
 - Xcode and Xcode command line tools
 - Homebrew
-- GDAL
 
 Optional installations
 ----------------------------------

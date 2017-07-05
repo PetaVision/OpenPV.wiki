@@ -25,7 +25,7 @@ cmake -DPV_USE_CUDA:Bool=OFF ../OpenPV
 # Build with clang address santization
 cmake -DPV_ADDRESS_SANITIZE:Bool=ON ../OpenPV
 # Debug build (Release is the default)
-#  OpenPV must be compiled as Debug to successfully run the system tests
+#  Use this option to make use of line debuggers like gdb or lldb.
 cmake -DCMAKE_BUILD_TYPE:String=Debug ../OpenPV
 ~~~~~~~~~~~~~~~~~~~~
 

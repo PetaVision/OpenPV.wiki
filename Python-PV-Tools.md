@@ -7,7 +7,7 @@ Option 1:
 We can append the utility folder to PYTHONPATH.
 `````bash
 #At the end of your .bashrc
-export PYTHONPATH=$PYTHONPATH:/path/to/OpenPV/pv-core/python
+export PYTHONPATH=$PYTHONPATH:/path/to/OpenPV/python
 `````
 
 Option 2:
@@ -15,7 +15,7 @@ We can add the path within the script itself.
 `````python
 #Python analysis file
 import os, sys
-lib_path = os.path.abspath("/path/to/OpenPV/pv-core/python/")
+lib_path = os.path.abspath("/path/to/OpenPV/python/")
 sys.path.append(lib_path)
 #Import library
 import pvtools as pv

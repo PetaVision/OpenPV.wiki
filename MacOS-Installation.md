@@ -65,17 +65,22 @@ brew cask install xquartz
 brew install gnuplot --with-x11
 brew tap homebrew/science
 brew install octave --build-from-source
-
-# optionally, to use mermaid-based tool for drawing diagrams of params files:
-brew install npm
-npm install -g phantomjs@1.9
-npm install -g mermaid@0.4.0
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Note: if you install octave, the command `brew install octave --build-from-source`
 can take some time to execute.  However, without the build-from-source option, the octave
 binary that gets downloaded hardcodes specific versions of some dependencies,
 and in some cases the hardcoded version is out-of-date.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
+# optionally, to use mermaid-based tool for drawing diagrams of params files:
+brew install npm
+npm install -g phantomjs
+npm install -g mermaid@7.0.0
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Note: as of this writing (July 2017), the most recent version of mermaid, 7.0.3, has a bug
+in drawing arrowheads. Accordingly, be sure to specify the version 7.0.0.
 
 If you want to take advantage of OpenMP threading, see below.
 

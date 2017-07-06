@@ -31,9 +31,12 @@ echo pkg load all >> ~/.octaverc # loads octave image package etc. when starting
 
 # Tools for drawing network diagrams from parameter files
 sudo apt-get install npm nodejs-legacy # Needed by tool for drawing diagrams of params files.
-sudo npm install -g phantomjs@1.9 # Needed by tool for drawing diagrams of params files.
-sudo npm install -g mermaid@0.4.0 # Needed by tool for drawing diagrams of params files.
+sudo npm install -g phantomjs     # Needed by tool for drawing diagrams of params files.
+sudo npm install -g mermaid@7.0.0 Needed by tool for drawing diagrams of params files.
 ~~~~~~~~~~~~~~~~~~~~
+
+Note: as of this writing (July 2017), the most recent version of mermaid, 7.0.3, has a bug
+in drawing arrowheads. Accordingly, be sure to specify the version 7.0.0.
 
 CUDA and NVIDIA Driver (Optional)
 ----------------------------------

@@ -24,7 +24,7 @@ import pvtools as pv
 #readpvpfile
 The api for readpvpfile is the following:
 `````python
-data = readpvpfile(inputFilename, progressPeriod, lastFrame, startFrame, skipFrames)
+data = pv.readpvpfile(inputFilename, progressPeriod, lastFrame, startFrame, skipFrames)
 `````
 * inputFilename: The filename of the pvp file. Required parameter
 * progressPeriod: How often to print out progress of reading a pvp file. Defaults to "do not print", or 0
@@ -56,7 +56,7 @@ import numpy as np
 #Assuming the PYTHONPATH contains the directory
 import pvtools as pv
 
-sparseData = readpvpfile("sparseData.pvp")
+sparseData = pv.readpvpfile("sparseData.pvp")
 
 #Use the same time structure in new data
 denseData = {}

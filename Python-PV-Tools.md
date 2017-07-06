@@ -41,7 +41,7 @@ The output of readpvpfile is a dictionary with 3 fields: "header", "time", and "
 #writepvpfile
 The api for writepvpfile is the following:
 `````python
-writepvpfile(outFilename, data, shape, useExistingHeader)
+pv.writepvpfile(outFilename, data, shape, useExistingHeader)
 `````
 * outFilename: The path of the output pvp file
 * data: A data object with at least the "time" and "values" field as explained above in readpvpfile. Here, however, sparse data does not have to be in the format of a coo_sparse array; rather, any format of sparse matrices within the package scipy.sparse will work.
@@ -81,5 +81,5 @@ tmpDenseData = np.reshape(tmpDenseData, [numFrames, ny, nx, nf])
 denseData["values"] = tmpDenseData
 
 #Write out to new pvp file
-writepvpfile("denseData.pvp", denseData)
+pv.writepvpfile("denseData.pvp", denseData)
 ```

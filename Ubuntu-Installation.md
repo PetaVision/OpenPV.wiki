@@ -1,5 +1,5 @@
 This page provides instructions for installing PetaVision on
-Ubuntu&nbsp;14.04 (Trusty Tahr), beginning with a clean installation of Ubuntu.
+Ubuntu&nbsp;16.04, beginning with a clean installation of Ubuntu.
 You will need administrator privileges to run sudo.
 
 Required packages
@@ -13,7 +13,6 @@ sudo apt-get install cmake-curses-gui
 sudo apt-get install gcc 
 sudo apt-get install g++ 
 sudo apt-get install git 
-sudo apt-get install libgdal-dev
 ~~~~~~~~~~~~~~~~~~~~
 
 Optional (but _strongly_ suggested) packages 
@@ -64,8 +63,7 @@ chmod u+x path/to/cuda.run
 sudo path/to/cuda.run
 ~~~~~~~~~~~~~~~~~~~~
 
-Follow the onscreen instructions.  We have seen the warning "The distribution-provided pre-install script failed!" but
-it does not seem to cause problems if you continue.
+Follow the onscreen instructions.  We have seen the warning "The distribution-provided pre-install script failed!" but it does not seem to cause problems if you continue.
 
 When it asks if you want to install NVIDIA driver, select yes.  Add a symbolic link to `/usr/local/cuda` when asked.
 
@@ -85,9 +83,9 @@ Reboot.
 
 Run `nvidia-smi` and make sure you see your video card.
 
-cuDNN (optional)
+cuDNN
 ----------------------------------
-You can optionally use the cuDNN Deep Neural Network Library, which provides additional
+It is recommended to download the cuDNN Deep Neural Network Library, which provides additional
 speed-up in computing the convolutions we use to compute input to post-synaptic layers.
 
 To download cuDNN, go to <https://developer.nvidia.com/cuDNN> and click Download.

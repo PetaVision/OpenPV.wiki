@@ -1,6 +1,5 @@
-#Introduction
-This tutorial will walk you through implementing our modified LCA algorithm in OpenPV. You will learn a dictionary
-from the CIFAR dataset, and run analysis code on the output of the simulation.
+## Introduction
+This tutorial will walk you through implementing our modified LCA algorithm in OpenPV. You will learn a dictionary from the CIFAR dataset and run analysis code on the output of the simulation.
 
 This tutorial assumes you have OpenPV and all dependencies downloaded and built with the CUDA, CUDNN, and OpenMP flags on. For further information on installation, please refer to:
 - [AWS Installation](https://github.com/PetaVision/OpenPV/wiki/AWS-Installation)
@@ -10,7 +9,7 @@ This tutorial assumes you have OpenPV and all dependencies downloaded and built 
 
 All files referenced from this tutorial are available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/tutorials/LCACifar).
 
-#Overview
+## Overview
 The topics of this tutorial will cover
 - [1.](#1-sparse-coding-and-locally-competitive-algorithms) A quick overview of the algorithm
 - [2.](#2-run-setup) Setting up the run via parameter files
@@ -56,9 +55,9 @@ cd input
 lua LCA_Cifar.lua > LCA_CIFAR.params
 `````````````````
 
-To view the block diagram of the parameter file, run the draw tool.
+To view the block diagram of the parameter file, run the draw tool. This assumes that the OpenPV folder is located in your home directory. If it is located elsewhere, use the appropriate path instead.
 `````````````````bash
-../../../python/draw -l -p LCA_CIFAR.params
+~/OpenPV/python/draw -l -p LCA_CIFAR.params
 `````````````````
 
 The visualization of the parameter file should look like so.
@@ -74,7 +73,7 @@ Lua allows for some abstraction of an OpenPV params file. The generated paramete
 1) one column (a container for the network where network-level parameters are specified) 
 2) layers (Perform computations)
 3) connections (Communicate information and perform transformations between layers)
-4) probes (record and save variables from the cost function - energy, reconstruction error, sparsity, etc)
+4) probes (Record and save variables from the cost function - energy, reconstruction error, sparsity, etc. Used to calculate the adaptive time step)
 This section is optional, and goes into details of various parameters of the generated parameter file.
 
 ### 2.1.1 HyPerCol
@@ -92,14 +91,6 @@ HyPerCol Parameter         |  Description
 `ny`                       |  y-dimensions of column; typically match to input image size
 `checkpointWriteDir`       |  sets directory path for experiment checkpoints; usually output/Checkpoints
 `dtAdaptFlag`              |  tells OpenPV to use the adaptive timestep parameters for normalized error layers
-useAdaptMethodExp1stOrder  |  flag that enables first order exponential adaptation scheme
-dtAdaptController          |  uses a probe to control adaptation, in this case `V1EnergyProbe` (probes the energy of the network) 
-dtAdaptTriggerLayerName    |  uses a layer to trigger the reset of adaptation (in this case, when an new image is presented)
-dtScaleMax                 |  minimum value for the maximum time scale, regardless of tau_effective
-dtScaleMin                 |  default time scale to use after image flips or when energy is moving away from desired path
-dtChangeMax                |  determines fraction of tau_effective to which to set the time step, can be a small percentage as tau_eff can be huge
-dtChangeMin                |  percentage increase in the maximum allowed time scale whenever the time scale equals the current maximum
-dtMinToleratedTimeScale    |  maximum tolerated error 
 
 For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerCol.html#member-group)
 
@@ -111,25 +102,24 @@ Some important parameters to notice are nxScale, nyScale and nf since they set u
         
 Layer Class               |   "Name"           |  Description
 --------------------------|--------------------|------------------------------------------------
-`Movie`                   | `"Input"`          | loads image from inputPath
-`ANNLayer`                | `"InputError"`     | computes residual error between Input and V1
+`ImageLayer`              | `"Input"`          | loads images from inputPath
+`HyPerLayer`              | `"InputError"`     | computes residual error between Input and V1
 `HyPerLCALayer`           | `"V1"`             | codes a sparse representation of Input using LCA
-`ANNLayer`                | `"InputRecon"`     | reconstruction of input, feeds back into error
+`HyPerLayer`              | `"InputRecon"`     | reconstruction of input, feeds back into error
 
 
-Let's look more closely at some more of the layer parameters: displayPeriod, writeStep, triggerFlag, and phase. Movie has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to Movie, you can change the writeStep for "InputRecon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
+Let's look more closely at some more of the layer parameters: displayPeriod, writeStep, triggerFlag, and phase. ImageLayer has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to V1, you can change the writeStep for "InputRecon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
 
-writeStep determines how frequently OpenPV outputs to the .pvp file (this is the unique binary format used for
-OpenPV). The triggerFlag specifies when a layer will update its activities. The default behavior is to update every time step. For example, the MomentumConn `V1ToInputError` has triggerLayerName = "Input".  This means that the connection will only update its weights when `Input` presents a new image.  
+writeStep determines how frequently OpenPV outputs to the .pvp file (this is the unique binary format used for OpenPV). Triggering can be used to specify when a layer or connection will perform updates. The default behavior is to update every time step. For example, the MomentumConn `V1ToInputError` has triggerLayerName = "Input".  This means that the connection will only update its weights when `Input` presents a new image.
 
 Normally, we would like to view the reconstruction after converging on a sparse approximation. This is where phase comes in. Phase determines the order of layers to update at a given timestep. In this tutorial, the phases are fairly straightforward, however there might be cases when a different behavior is desired. 
 
 Layer Class               |  "Name"        |  Phase
 --------------------------|----------------|------------
-`Movie`                   | `"Input"`      |    0
-`ANNLayer`                | `"InputError"` |    1
+`ImageLayer`              | `"Input"`      |    0
+`HyPerLayer`              | `"InputError"` |    1
 `HyPerLCALayer`           | `"V1"`         |    2
-`ANNLayer`                | `"InputRecon"` |    3
+`HyPerLayer`              | `"InputRecon"` |    3
 
 For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerLayer.html#member-group)
 
@@ -156,6 +146,10 @@ Connection Class    |  "Name"          |   Description
 
 For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerConn.html#member-group)
 
+### 2.1.4 Probes
+
+Probes are used to calculate the energy of the network and adapt the timescale used for each tick. More information about this can be found on the [AdaptiveTimeScaleProbe](https://github.com/PetaVision/OpenPV/wiki/AdaptiveTimeScaleProbe) page.
+
 # 3. Learning a Dictionary
 
 After generating the OpenPV parameter file, we can now start the run. Here we use one of the system test executables (_BasicSystemTest_) to run the model (Later releases will have a dedicated executable).
@@ -173,7 +167,7 @@ Run-time flag            |       Description
 -------------------------|--------------------------------------------------------------
 -p [/path/to/pv.params]  | Point OpenPV to your desired params file
 -t [number]              | Declare number of CPU threads OpenPV should use
--c [/path/to/Checkpoint] | Load weights and activities from the Checkpoint folder listed. Use colon seperated values for loading multiple batchwidths, e.g. -c checkpoint1/batchsweep_00:checkpoint2/batchsweep_01
+-c [/path/to/Checkpoint] | Load weights and activities from the Checkpoint folder listed
 -d [number]              | Declare which GPU to use at an index; not essential, as it is automatically determined
 -l [/path/to/log.txt]    | OpenPV will write out a log file to the path listed
 -batchwidth [number]     | Specifies how to split up nbatch in data parallelism
@@ -186,21 +180,21 @@ This run will take some time to finish depending on your architecture, but you c
 
 OpenPV writes its output to binary '.pvp' files, and the output of probes to text files. OpenPV has tools for reading these data structures into MATLAB/Octave or Python. 
 
-In your output directory you should see a list of batch directories and a checkpoint folder. Here, each batch MPI process will write to its own output directory. In an individual batch folder, you will find the following files:
+In your output directory you should see a list of output files and a checkpoint folder.
 
 File or Folder/           |   Description
 --------------------------|-----------------------------------------------------------------
 `*.pvp`                   | All groups of the parameter file that has a writestep should be printed to a pvp file.
-`*_timescales.txt`        | Log of Error layer timescales
+`AdaptiveTimescales.txt`  | Log of Error layer timescales
 `V1EnergyProbe.txt`       | Log of the LCA energy (loss) values
 `*.log`                   | Generated from -l flag
 `pv.params`               | OpenPV generated params file; removes all the comments; preferred for drawing diagrams
 `pv.params.lua`           | OpenPV generated base lua file.
-`timestamps/`             | Files generated from the Movie layer to specify what image was read when
+`timestamps/`             | Files generated from the ImageLayer to specify what image was read when
 
 Depending on how long you ran your experiment for and how frequently you set writeStep, the size of your .pvp files can range from kB to gB.  
 
-Navigate to one of the checkpoints, and you will see a subdirectory structure similar to the output director. Located in this folder is saved state information of the simulation run, allowing users to continue a run from a checkpoint using the -c flag in the command line arguments. Furthermore, timers.txt shows useful timing information to see where the computational bottleneck is.
+Navigate to one of the checkpoints, and you will see a subdirectory structure similar to the output directory. Located in this folder is saved state information of the simulation run, allowing users to continue a run from a checkpoint using the -c flag in the command line arguments. Furthermore, timers.txt shows useful timing information to see where the computational bottleneck is.
 
 ## 4.1 Reading PVP Files
 
@@ -212,11 +206,11 @@ cd OpenPV/tutorials/LCACifar/output/batchsweep_00
 octave
 ````````````````
 
-In Octave, add OpenPV's utilities to the Octave path and read the data from the original image and reconstruction pvp files.
+In Octave, add OpenPV's utilities to the Octave path and read the data from the original image and reconstruction pvp files. Again, this assumes the OpenPV folder is located in your home directory.
 ````````````````matlab
-addpath('../../../../mlab/util/')
-[inputData, inputHdr] = readpvpfile('Input_0.pvp');
-[reconData, reconHdr] = readpvpfile('InputRecon_0.pvp');
+addpath('~/OpenPV/mlab/util/')
+[inputData, inputHdr] = readpvpfile('Input.pvp');
+[reconData, reconHdr] = readpvpfile('InputRecon.pvp');
 ````````````````
 
 If we take a look at the header, we can find various information about the file that is useful for analysis scripts.
@@ -281,7 +275,7 @@ cd OpenPV/tutorials/LCACifar/scripts/
 octave analysis.m
 ```````````````
 
-This script will create several directories in the output folder specified at the top of the script. The script is set up to write to OpenPV/tutorials/LCACifar/output/batchsweep_00/.
+This script will create several directories in the output folder specified at the top of the script. The script is set up to write to OpenPV/tutorials/LCACifar/output/.
 
 Analysis Folder           |   Description
 --------------------------|-----------------------------------------------------------------

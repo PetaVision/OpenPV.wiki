@@ -158,7 +158,7 @@ There are several ways to run in parallel. As the CIFAR dataset is small, model 
 
 To run the network (assuming you are still in the input directory of the LCACifar directory, and OpenPV is built in a directory 'build' in the parent directory of the OpenPV repository):
 ``````````````````````````````bash
-mpirun -np 4 ../../../../build/tests/BasicSystemTest/Release/BasicSystemTest -p LCA_Cifar.params -batchwidth 4 -l ../CifarRun.log -t 2
+mpirun -np 5 ../../../../build/tests/BasicSystemTest/Release/BasicSystemTest -p LCA_Cifar.params -batchwidth 5 -l ../CifarRun.log -t 2
 ``````````````````````````````
 
 The following is a list of typical run-time arguments that the toolbox accepts.

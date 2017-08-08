@@ -52,12 +52,12 @@ The full parameter file for our CIFAR run can be found [here](https://github.com
 To generate a OpenPV friendly parameter file: 
 `````````````````bash
 cd input
-lua LCA_Cifar.lua > LCA_CIFAR.params
+lua LCA_Cifar.lua > LCA_Cifar.params
 `````````````````
 
 To view the block diagram of the parameter file, run the draw tool. This assumes that the OpenPV folder is located in your home directory. If it is located elsewhere, use the appropriate path instead.
 `````````````````bash
-~/OpenPV/python/draw -l -p LCA_CIFAR.params
+~/OpenPV/python/draw -l -p LCA_Cifar.params
 `````````````````
 
 The visualization of the parameter file should look like so.
@@ -202,7 +202,7 @@ We provide basic tools for reading various types of .pvp files in both MATLAB/Oc
 
 Navigate to your output folder.
 ````````````````bash
-cd OpenPV/tutorials/LCACifar/output/batchsweep_00
+cd OpenPV/tutorials/LCACifar/output
 octave
 ````````````````
 

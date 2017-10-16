@@ -250,7 +250,7 @@ inputData{10}.time
 size(inputData{10}.values)
 % ans =
 %   32   32    3
-````````````````
+`````````````````
 
 As you can see, inputData contains a cell array of the number of total frames. Each element contains a timestamp and the data. Note how the size of the data structure matches that of the header. Lets see what the images look like.
 

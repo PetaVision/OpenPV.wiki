@@ -77,7 +77,7 @@ inside OpenPV.
 **PV\_OPENMP\_FLAG**: If you are using OpenMP and are on a Linux
 system using gcc, set this to `-fopenmp`.  If you are using OpenMP on a
 Mac, set this to the argument that clang needs to compile with OpenMP.  If
-you followed the instructions on the [OS X Installation](OS-X-Installation)
+you followed the instructions on the [macOS Installation](MacOS-Installation)
 page, set this variable to `-fopenmp=libiomp5`.
 
 **PV\_SYSTEM\_TEST\_THREADS**: Leave blank if compiling without OPENMP. Set

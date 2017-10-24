@@ -1,5 +1,5 @@
 This page gives alternate instructions for installing OpenMP on Macs whose Apple-supplied
-compilers do not yet support OpenMP.  We prefer the [main instructions](OS-X-Installation)
+compilers do not yet support OpenMP.  We prefer the [main instructions](MacOS-Installation)
 but if you run into problems with OpenMP using those instructions, you might try these
 instructions instead.
 

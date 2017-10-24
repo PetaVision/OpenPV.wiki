@@ -87,10 +87,12 @@ If you want to take advantage of OpenMP threading, see below.
 OpenMP/CUDA incompatibility on the Mac.
 ----------------------------------
 OpenMP and CUDA are optional technologies that add parallelization to the code.
-OpenMP implements parallel threading on the CPU, and is useful on machines with multiple cores.
-CUDA allows the use of an NVIDIA GPU. In principle it should be possible to use both of these
-together; however on the Mac, NVIDIA's compiler insists on using a compiler that is incompatible
-with OpenMP. Therefore, you can use one or the other (or neither) of these but not both.
+OpenMP implements parallel threading on the CPU, and is useful on machines with
+multiple cores. CUDA allows the use of an NVIDIA GPU. In principle it should be
+possible to use both of these at different points in the same program; however
+on the Mac, NVIDIA's compiler insists on using a compiler that is incompatible
+with OpenMP. Therefore, you can use one or the other (or neither) of these
+but not both.
 
 OpenMP-compatible Clang (optional)
 ----------------------------------
@@ -130,7 +132,7 @@ NVIDIA drivers are included with the cuda download. To install cuda:
 Go to <https://developer.nvidia.com/cuDNN> and click Download at the bottom.
 Register with NVIDIA developers if need be, and wait for confirmation.
 Download the OS X version of cuDNN
-(Optional: if you have access to NMC's compuneuro, grab it from here: `/nh/compneuro/Data/cuDNN`)
+(Alternatively, if you have access to NMC's compneuro, grab it from here: `/nh/compneuro/Data/cuDNN-macOS/`)
 
 On macOS, NVIDIA's nvcc compiler insists on a single specific version of the Xcode-supplied compiler.
 As of this writing, the most recent version of CUDA, version 8.0, requires Xcode version 8.2.1, but

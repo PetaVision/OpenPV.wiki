@@ -1,5 +1,5 @@
 This is a tutorial on getting PetaVision installed and running on macOS, assuming you have a clean installation of macOS. You will
-need an admin account (for installing packages with sudo). Tested on macOS 10.12.5 (Sierra). If you have an NVIDIA card and
+need an admin account (for installing packages with sudo). Tested on macOS 10.12.6 (Sierra). If you have an NVIDIA card and
 upgrade to Sierra, you will need to reinstall CUDA.
 
 Requirements
@@ -120,7 +120,10 @@ Make a note that when you run ccmake, below, you will need to set the C++ and C 
 
 CUDA and NVIDIA Driver (optional):
 ----------------------------------
-To take advantage of CUDA/cuDNN GPU acceleration your Macintosh needs to have an NVIDIA card with compute capabilities 3.0 or above. To find which video card you have, go to "About This Mac" under the Apple menu, select "System Report..." and then Graphics/Displays in the Hardware section.  Check at <https://developer.nvidia.com/cuda-gpus> to see if your video card supports CUDA.
+To take advantage of CUDA/cuDNN GPU acceleration your Macintosh needs to have an NVIDIA card with
+compute capabilities 3.0 or above. To find which video card you have, go to "About This Mac" under
+the Apple menu, select "System Report..." and then Graphics/Displays in the Hardware section.
+Check at <https://developer.nvidia.com/cuda-gpus> to see if your video card supports CUDA.
 NVIDIA drivers are included with the cuda download. To install cuda:
 - Go to <https://developer.nvidia.com/cuda-downloads>
 - Select Mac OS X, and then your version of OS X and download the local installer .dmg
@@ -135,15 +138,20 @@ Download the OS X version of cuDNN
 (Alternatively, if you have access to NMC's compneuro, grab it from here: `/nh/compneuro/Data/cuDNN-macOS/`)
 
 On macOS, NVIDIA's nvcc compiler insists on a single specific version of the Xcode-supplied compiler.
-As of this writing, the most recent version of CUDA, version 8.0, requires Xcode version 8.2.1, but
-Apple has released Xcode 8.3.3. You will need an Apple Developer account to download an older
-version of Xcode from
-[https://developer.apple.com/download/more/?name=Xcode](https://developer.apple.com/download/more/?name=Xcode).
-Rename the existing /Applications/Xcode.app, open the downloaded .xip file, and move the resulting Xcode.app
-into /Applications.
+As of this writing, the most recent version of CUDA, version 9.0, requires Xcode version 8.3.3; but
+Apple has released Xcode 9.0.1. If your Xcode version is not 8.3.3, you will need an Apple Developer
+account to download an older version of Xcode from
+[https://developer.apple.com/download/more/?name=Xcode%208.3.3](https://developer.apple.com/download/more/?name=Xcode%208.3.3).
+Click on the search result to reveal a link to Xcode8.3.3.xip and download this file (4.2GB).
+If you downloaded the file to a machine other than your mac, you will need to transfer it to the
+mac before opening it. Open the archive by double-clicking it in the mac's file system, and then
+rename the resulting Xcode.app to Xcode-8.3.3.app
 
-Make a note that when you run ccmake, below, you will need to set the C++ and C compilers to
-`/usr/bin/clang++` and `/usr/bin/clang`.
+Move Xcode-8.3.3.app into the /Applications folder. Then from a terminal, run the commands
+~~~~~~~~~~~~~~~~~~~~{.sh}
+sudo xcode-select --switch /Applications/Xcode-8.3.3.app/Contents/Developer
+sudo xcode-select --install
+~~~~~~~~~~~~~~~~~~~~
 
 
 Checking Out and Installing PetaVision:

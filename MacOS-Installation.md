@@ -142,10 +142,10 @@ As of this writing, the most recent version of CUDA, version 9.0, requires Xcode
 Apple has released Xcode 9.0.1. If your Xcode version is not 8.3.3, you will need an Apple Developer
 account to download an older version of Xcode from
 [https://developer.apple.com/download/more/?name=Xcode%208.3.3](https://developer.apple.com/download/more/?name=Xcode%208.3.3).
-Click on the search result to reveal a link to Xcode8.3.3.xip and download this file (4.2GB).
+Click on the search result to reveal a link to `Xcode8.3.3.xip` and download this file (4.2GB).
 If you downloaded the file to a machine other than your mac, you will need to transfer it to the
 mac before opening it. Open the archive by double-clicking it in the mac's file system, and then
-rename the resulting Xcode.app to Xcode-8.3.3.app
+rename the resulting `Xcode.app` to `Xcode-8.3.3.app`.
 
 Move Xcode-8.3.3.app into the /Applications folder. Then from a terminal, run the commands
 ~~~~~~~~~~~~~~~~~~~~{.sh}

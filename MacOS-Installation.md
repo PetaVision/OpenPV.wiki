@@ -107,8 +107,9 @@ Here are instructions to download the most recent version of clang.
 ~~~~~~~~~~~~~~~~~~~~~~~~~{.sh}
 brew install llvm
 cd /usr/local/lib
-ln -s ../Cellar/llvm/4.0.0_1/lib/libiomp5.dylib libiomp5.dylib
+ln -s ../Cellar/llvm/5.0.0/lib/libiomp5.dylib libiomp5.dylib
 ~~~~~~~~~~~~~~~~~~~~~~~~~
+(As of this writing, homebrew has llvm version 5.0.0. Update the directory after `llvm/` as necessary.)
 
 The OpenMP-compatible clang compilers are in the directory `/usr/local/opt/llvm/bin`,
 as `clang` and `clang++`. To use them instead of the Xcode-supplied clang and clang++

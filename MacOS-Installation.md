@@ -127,7 +127,7 @@ the Apple menu, select "System Report..." and then Graphics/Displays in the Hard
 Check at <https://developer.nvidia.com/cuda-gpus> to see if your video card supports CUDA.
 NVIDIA drivers are included with the cuda download. To install cuda:
 - Go to <https://developer.nvidia.com/cuda-downloads>
-- Select Mac OS X, and then your version of OS X and download the local installer .dmg
+- Select Mac OS X, and then your version of macOS and download the local installer .dmg
 - If the .dmg does not automatically open, double-click the .dmg file to mount the CUDAMacOSXInstaller disk.
 - Open the CUDAMacOSXInstaller/CUDAMacOSXInstaller app on that disk and follow the onscreen instructions.
 - Open the downloaded .pkg file and follow the onscreen instructions.
@@ -154,6 +154,11 @@ sudo xcode-select --switch /Applications/Xcode-8.3.3.app/Contents/Developer
 sudo xcode-select --install
 ~~~~~~~~~~~~~~~~~~~~
 
+If you run into version incompatibilities, we have found the following specific versions to work:
+- macOS Sierra 10.12.6
+- CUDA driver version 9.0.197 (shown in the CUDA Preferences pane in System Preferences)
+- GPU driver version 10.17.5 355.10.05.45f01 (shown in the CUDA Preferences pane in System Preferences)
+- cuDNN version 7.0 for CUDA 9.0.
 
 Checking Out and Installing PetaVision:
 ----------------------------------

@@ -25,8 +25,8 @@ sudo apt-get install libopenmpi-dev openmpi-bin
 sudo apt-get install lua5.2 
 
 # Octave (For reading OpenPV data files)
-sudo apt-get install octave octave-image 
-echo pkg load all >> ~/.octaverc # loads octave image package etc. when starting octave.
+sudo apt-get install octave octave-image octave-parallel
+echo "pkg load image parallel" >> ~/.octaverc # loads specified packages when starting octave.
 
 # Tools for drawing network diagrams from parameter files
 sudo apt-get install npm nodejs-legacy # Needed by tool for drawing diagrams of params files.

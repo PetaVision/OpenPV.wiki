@@ -13,6 +13,7 @@ Mermaid should now be installed and usable as a command which outputs .png image
 
 If you get an error from npm about a node/nodejs conflict, create a softlink from nodejs to node in /usr/bin:
 > sudo ln -s /usr/bin/nodejs /usr/bin/node
+
 > which node
 
 Make sure the output points to /usr/bin/node (I had it point to /usr/sbin/node, so I added /usr/bin to the beginning of my $PATH)

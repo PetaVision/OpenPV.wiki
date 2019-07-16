@@ -1,0 +1,28 @@
+# Build Instructions
+After cloning OpenPV:
+
+`cd OpenPV; git checkout pybind; git submodule update`
+
+Now create a build folder and run `ccmake` as usual. Press T to open the advanced configuration and set the following options:
+
+`PV_BUILD_SHARED: ON`
+
+`CUDA_NVCC_FLAGS: -Xcompiler -fPIC`
+
+`CUDA_USE_STATIC_RUNTIME: OFF`
+
+Run `make` and ensure PetaVision builds with no errors. Now go back into `ccmake` and enable:
+
+`PV_BUILD_PYTHON: ON`
+
+Run `make` one more time and there should now be a file with a name like PythonBindings.cpython-x.so. Make a symlink to this file inside OpenPV/python/OpenPV:
+
+`cd OpenPV/python/OpenPV; ln path-to-PythonBindings-file .`
+
+Now you can use the bindings by adding this to the top of your Python script:
+
+`import sys`
+
+`sys.path.append('path-to-OpenPV/python')`
+
+`import OpenPV`

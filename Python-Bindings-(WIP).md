@@ -44,6 +44,20 @@ Now you can use the bindings by adding this to the top of your Python script:
 
 `set_connection_weights(conn_name, np_float_array)`
 
+`get_layer_activity(layer_name)`
+
+`get_layer_state(layer_name)`
+
+`set_layer_state(layer_name, np_float_array)`
+
+`is_finished()`
+
+`get_probe_values(probe_name)`
+
+`is_root()`
+
+`wait_for_commands()`
+
 
 ### Runner
 `Runner(args_dict, params_string, print_memory=False)`

@@ -32,8 +32,18 @@ Now you can use the bindings by adding this to the top of your Python script:
 ## Classes
 
 ### PetaVision
+`PetaVision(args_dict, params_string)`
 
+`begin()`
+
+`advance(num_steps)`
+
+`finish()`
+
+`get_connection_weights(conn_name)`
+
+`set_connection_weights(conn_name, np_float_array)`
 
 
 ### Runner
-
+`Runner(args_dict, params_string, print_memory=False)`

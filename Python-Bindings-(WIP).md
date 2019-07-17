@@ -61,3 +61,9 @@ Now you can use the bindings by adding this to the top of your Python script:
 
 ### Runner
 `Runner(args_dict, params_string, print_memory=False)`
+
+`watch(obj_name, timestep_interval, pv_type, history=1)`
+
+`analyze(callback_function, seconds_to_sleep)`
+
+`run()`

@@ -57,3 +57,7 @@ Now you can use the bindings by adding this to the top of your Python script:
 `is_root()`
 
 `wait_for_commands()`
+
+### Runner
+
+See cifar_example.py for how to use.

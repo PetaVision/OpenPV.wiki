@@ -9,7 +9,7 @@ Now create a build folder and run `ccmake` as usual. Press T to open the advance
 
 `CUDA_NVCC_FLAGS: -Xcompiler -fPIC`
 
-`CUDA_USE_STATIC_RUNTIME: OFF`
+`CUDA_USE_STATIC_CUDA_RUNTIME: OFF`
 
 Run `make` and ensure PetaVision builds with no errors. Now go back into `ccmake` and enable:
 

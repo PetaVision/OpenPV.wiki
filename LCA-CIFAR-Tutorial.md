@@ -7,7 +7,7 @@ This tutorial assumes you have OpenPV and all dependencies downloaded and built 
 - [MacOS Installation](https://github.com/PetaVision/OpenPV/wiki/MacOS-Installation)
 - [Building OpenPV](Building-and-Executing-PetaVision)
 
-All files referenced from this tutorial are available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/tutorials/LCACifar).
+All files referenced from this tutorial are available on the [repository](https://github.com/PetaVision/OpenPV/tree/master/tutorials/LCA-CIFAR).
 
 ## Overview
 The topics of this tutorial will cover
@@ -27,10 +27,20 @@ Natural scenes can be decomposed into basic image primitives using sparse coding
 The Locally Competitive Algorithm (LCA) (Rozell et al., 2008) is a dynamical sparse solver. The big advantage of such a model is that all computations are local, allowing for the algorithm to be massively parallelizable. Here, the residual is the difference between the input and the reconstruction. This in turn drives the thresholded activations _u_, changing the reconstruction to better explain the input. These dynamics converge to create a sparse representation of the input. Updates to ɸ are done via a Hebbian learning rule between the residual and the V1 layers.
 
 # 2. Run Setup
-First, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal to get the dataset.
+This tutorial uses /path/to/source/OpenPV as the path to the OpenPV source directory, and /path/to/build-OpenPV as the path to the build directory. Replace these paths as necessary with those for your system.
+
+First, navigate to the build directory. Then copy the directory LCA-CIFAR-Tutorial from the source directory, and switch into it.
 
 ````````````````````````````bash
-$ cd OpenPV/tutorials/LCACifar
+$ cd /path/to/build-OpenPV
+$ cp -r /path/to/source/OpenPV/tutorials/LCA-CIFAR LCA-CIFAR-Tutorial
+$ cd LCA-CIFAR-Tutorial
+````````````````````````````
+The LCA-CIFAR-Tutorial directory contains the directories `scripts` and `input`.
+
+Then, get the CIFAR dataset from the [CIFAR website](http://www.cs.toronto.edu/~kriz/cifar.html), or enter the following commands in terminal to get the dataset.
+
+````````````````````````````bash
 $ wget "http://www.cs.toronto.edu/~kriz/cifar-10-matlab.tar.gz"
 $ tar -zxvf cifar-10-matlab.tar.gz
 ````````````````````````````
@@ -38,31 +48,41 @@ $ tar -zxvf cifar-10-matlab.tar.gz
 The script extractCIFAR will extract the CIFAR images from the MATLAB .mat files.
 
 `````````````````````````````bash
-cd scripts
-octave extractCIFAR.m
-cd ../
+$ cd scripts
+$ octave extractCIFAR.m
+$ cd ../
+`````````````````````````````
 
+If you do not have octave, you can also extract the images using python3.
+The python script depends on the imageio and scipy packages.
+`````````````````````````````bash
+$ python scripts/extractCIFAR.py
 `````````````````````````````
 
 extractCIFAR takes several minutes.  It creates folders named by each dataset, all the images in each
-dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image paths into a file called _mixed_cifar.txt_.
+dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image paths into a file called `mixed_cifar.txt`.
 
-The full parameter file for our CIFAR run can be found [here](https://github.com/PetaVision/OpenPV/blob/master/tutorials/LCACifar/input/LCA_Cifar.lua). The most relevant parameters of the model are set at the top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
+The full parameter file for our CIFAR run is a Lua script in the input directory; it can be found [here](https://github.com/PetaVision/OpenPV/blob/master/tutorials/LCA-CIFAR/input/LCA_Cifar.lua). The most relevant parameters of the model are set at the top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
 
-To generate a OpenPV friendly parameter file: 
+To find PetaVision-specific Lua modules, the Lua script reads the
+environment variable PV_SOURCEDIR for the OpenPV source directory. If this
+variable is not set, it uses `$HOME/OpenPV` as the default.
+
+Set PV_SOURCEDIR to your PV source directory, and then run the Lua script to generate a .params file, which will be used as input to the PetaVision binary:
+
 `````````````````bash
-cd input
-lua LCA_Cifar.lua > LCA_Cifar.params
+$ export PV_SOURCEDIR=/path/to/source/OpenPV
+$ lua input/LCA_Cifar.lua > input/LCA_Cifar.params
 `````````````````
 
-To view the block diagram of the parameter file, run the draw tool. This assumes that the OpenPV folder is located in your home directory. If it is located elsewhere, use the appropriate path instead.
+To view the block diagram of the parameter file, run the draw tool.
 `````````````````bash
-~/OpenPV/python/draw -l -p LCA_Cifar.params
+$PV_SOURCEDIR/python/draw -l -p input/LCA_Cifar.params
 `````````````````
 
 The visualization of the parameter file should look like so.
 
-![](https://raw.githubusercontent.com/PetaVision/OpenPV/master/tutorials/LCACifar/input/LCA_Cifar.png)
+![](https://raw.githubusercontent.com/PetaVision/OpenPV/master/tutorials/LCA-CIFAR/input/LCA_Cifar.png)
 
  - `Input` takes images from 'mixed_cifar.txt', normalizes luminance, and passes its values to `InputError` on the positive channel, where the values are simply copied over.  
  - `InputError` computes the difference between the input and the reconstruction from `InputRecon`, which drives the minimization of the sparse coding energy function in `V1`.
@@ -156,9 +176,9 @@ After generating the OpenPV parameter file, we can now start the run. Here we us
 
 There are several ways to run in parallel. The nbatch parameter in the params file specifies how many frames are used for a weight update, and how many frames will be loaded into GPU memory at once (if you are using CUDA). These frames will be distributed according to batchwidth and number of mpi processes at runtime. We will run with a batch size (nbatch in the parameter file) of 20 with an MPI batch width (-batchwidth on the command line) of 2, making each MPI process run with 10 batch elements each. We will also split each layer into two MPI columns and two MPI rows, making 8 MPI processes (batchwidth=2 times rows=2 times columns=2) in all. Finally, With a -t of 2, each MPI process will use two threads, for a total of 16 threads total. You can modify np, batchwidth, rows, columns and t on the command line to match your system's architecture. Note that np must be the product of batchwidth, rows, and columns; and that batchwidth must evenly divide the nbatch parameter. For best performance, the number of threads should not exceed the number of hyper-threaded cores on your system. Make sure you have compiled _BasicSystemTests_ in Release mode.
 
-To run the network (assuming you are still in the input directory of the LCACifar directory, and OpenPV is built in a directory 'build' in the parent directory of the OpenPV repository):
+To run the network (assuming you are still in the LCA-Cifar-Tutorial directory of the build directory, and that the build directory is in the parent directory of the OpenPV repository):
 ``````````````````````````````bash
-mpirun -np 8 ../../../../build/tests/BasicSystemTest/Release/BasicSystemTest -p LCA_Cifar.params -batchwidth 2 -columns 2 -rows 2 -l ../CifarRun.log -t 2
+mpiexec -np 8 ../tests/BasicSystemTest/Release/BasicSystemTest -p input/LCA_Cifar.params -batchwidth 2 -columns 2 -rows 2 -l CifarRun.log -t 2
 ``````````````````````````````
 
 The following is a list of typical run-time arguments that the toolbox accepts.
@@ -166,7 +186,7 @@ The following is a list of typical run-time arguments that the toolbox accepts.
 Run-time flag            |       Description
 -------------------------|--------------------------------------------------------------
 -p [/path/to/pv.params]  | Point OpenPV to your desired params file
--t [number]              | Declare number of CPU threads OpenPV should use
+-t [number]              | Declare number of CPU threads each MPI process should use
 -c [/path/to/Checkpoint] | Load weights and activities from the Checkpoint folder listed
 -d [number]              | Declare which GPU to use at an index; not essential, as it is automatically determined
 -l [/path/to/log.txt]    | OpenPV will write out a log file to the path listed
@@ -202,7 +222,7 @@ We provide basic tools for reading various types of .pvp files in both MATLAB/Oc
 
 Navigate to your output folder.
 ````````````````bash
-cd OpenPV/tutorials/LCACifar/output
+cd output
 octave
 ````````````````
 
@@ -268,14 +288,14 @@ As you should be able to see, the reconstruction looks similar to the original i
 
 ## 4.2 Run automated analysis script
 
-There is an analysis script in _OpenPV/tutorials/LCACifar/scripts/analysis.m_ that plots various aspects of this models output automatically. To run the script:
+There is an analysis script in _OpenPV/tutorials/LCA-CIFAR/scripts/analysis.m_ that plots various aspects of this models output automatically. To run the script:
 
 ```````````````bash
-cd OpenPV/tutorials/LCACifar/scripts/
+cd OpenPV/tutorials/LCA-CIFAR/scripts/
 octave analysis.m
 ```````````````
 
-This script will create several directories in the output folder specified at the top of the script. The script is set up to write to OpenPV/tutorials/LCACifar/output/.
+This script will create several directories in the output folder specified at the top of the script. The script is set up to write to OpenPV/tutorials/LCA-CIFAR/output/.
 
 Analysis Folder           |   Description
 --------------------------|-----------------------------------------------------------------

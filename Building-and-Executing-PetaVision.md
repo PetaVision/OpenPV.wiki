@@ -11,19 +11,18 @@ git clone https://github.com/PetaVision/OpenPV.git
 ~~~~~~~~~~~~~~~~~~~~
 
 ### Building (Simplest Method):
+After downloading the repository, run the following commands:
 ~~~~~~~~~~~~~~~~~~~~{.sh}
-git clone https://github.com/PetaVision/OpenPV.git
-mkdir build
-cd build
+mkdir build-OpenPV
+cd build-OpenPV
 cmake ../OpenPV
 make
 
-# Some other build options:
+# Some build options to the above cmake command:
 
 # If CUDA is installed but you don't want CUDA support
 cmake -DPV_USE_CUDA:Bool=OFF ../OpenPV
-# Build with clang address santization
-cmake -DPV_ADDRESS_SANITIZE:Bool=ON ../OpenPV
+
 # Debug build (Release is the default)
 #  Use this option to make use of line debuggers like gdb or lldb.
 cmake -DCMAKE_BUILD_TYPE:String=Debug ../OpenPV
@@ -51,28 +50,25 @@ automatically populate.
 * If configuration is complete, press `g` to generate the makefile.
 
 ### Relevant cmake variables:
-**PV\_BUILD\_TEST**: Default ON. Leave on to compile OpenPV with the system 
-tests.
-
-**PV\_BUILD\_DEMOS**: Turn on to compile projects in the OpenPV/demos directory.
-
-**CLANG\_OMP**: On Macs, turn this flag on if you are using an OpenMP-capable
-version of clang, as opposed to the Xcode-supplied clang, which is not yet
-OpenMP capable. On machines other than Macs, this variable is ignored.
-
 **CMAKE\_BUILD\_TYPE**: Set to Release for a production run, Debug to add debug 
-flags and/or to run the system tests.
-
-**CUDA\_RELEASE**: Turn on to compile CUDA for production, off for debug flags.
+flags.
 
 **CUDNN\_PATH**: If you are using cuDNN, set this string to the absolute
 path of the directory containing cuDNN (both the header file and the
 library). If you are not using cuDNN, this variable is ignored.
 
+**PV\_BUILD\_TEST**: Default ON. Leave on to compile OpenPV with the system 
+tests.
+
 **PV\_BUILD\_SHARED**: Turn off.
 
-**PV\_DIR**: This should be the absolute path to the pv-core directory
+**PV\_DIR**: This should be the absolute path to the src directory
 inside OpenPV.
+
+**PV\_MPI\_OPTIONS\_EXTRA**: Options to pass to the mpi executable when
+running multi-process system tests. For example, set this option to
+`--oversubscribe` to run the tests that use more MPI processes than
+your system allows by default.
 
 **PV\_OPENMP\_FLAG**: If you are using OpenMP and are on a Linux
 system using gcc, set this to `-fopenmp`.  If you are using OpenMP on a
@@ -83,8 +79,11 @@ page, set this variable to `-fopenmp=libiomp5`.
 **PV\_SYSTEM\_TEST\_THREADS**: Leave blank if compiling without OPENMP. Set
 something small to run system tests quickly (1-4).
 
-**PV\_USE\_CUDA**:  If you have NVIDIA CUDA installed and want to use
+**PV\_USE\_CUDA**: If you have NVIDIA CUDA installed and want to use
 GPU acceleration, turn this on; otherwise turn it off.
+
+**PV\_USE\_LUA**: If you have liblua 5.2 or later (the library, not the executable),
+turn this on to be able to pass a lua script as PetaVision input.
 
 **PV\_USE\_MPI**: If you have Open MPI installed and want to use
 MPI parallelization, turn this on. Otherwise, turn it off.
@@ -97,13 +96,13 @@ Building and Running the Tests
 Once the makefile has been generated with cmake/ccmake, run `make` in the build directory. 
 ~~~~~~~~~~~~~~~~~~~~{.sh}
 make
-# make -j[n] to use n threads
+# make -j[n] to compile in parallel over n threads
 ~~~~~~~~~~~~~~~~~~~~
 
-To run the system tests (Must have compiled with 'Debug'):
+To run the system tests
 ~~~~~~~~~~~~~~~~~~~~{.sh}
-cd tests
 ctest
+# ctest -j[n] to run n tests in parallel
 ~~~~~~~~~~~~~~~~~~~~
 
 Building OpenPV With a Custom Project

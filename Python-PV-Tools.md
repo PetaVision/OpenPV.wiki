@@ -35,7 +35,7 @@ The output of readpvpfile is a dictionary with 3 fields: "header", "time", and "
 * The "time" field contains a 1D Numpy array with size [numFrames] corresponding to the simulation timestep of the frame.
 * The "values" field contains data based on the type of the file being read.
     * Dense values: "values" field contains a 4 dimensional Numpy array; namely, [numFrames, ny, nx, nf]
-    * Sparse values: "values" field contains a 2 dimensional Scipy coo_sparse array; namely, [numFrames, ny\*nx\*nf]
+    * Sparse values: "values" field contains a 2 dimensional Scipy csr_sparse array; namely, [numFrames, ny\*nx\*nf]
     * Weight values: "values" field contains a 6 dimensional Numpy array; namely [numFrames, numArbors, numKernels, nyp, nxp, nfp]
 
 #writepvpfile

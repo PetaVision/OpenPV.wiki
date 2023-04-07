@@ -62,7 +62,7 @@ $ python scripts/extractCIFAR.py
 extractCIFAR takes several minutes.  It creates folders named by each dataset, all the images in each
 dataset, and corresponding text files listing all the image paths each dataset. Finally, the script concatenates all of the image paths into a file called `mixed_cifar.txt`.
 
-The full parameter file for our CIFAR run is a Lua script in the input directory; it can be found [here](https://github.com/PetaVision/OpenPV/blob/master/tutorials/LCA-CIFAR/input/LCA_Cifar.lua). The most relevant parameters of the model are set at the top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
+The full parameter file for our CIFAR run is a Lua script in the input directory; it can be found [here](https://github.com/PetaVision/OpenPV/blob/master/tutorials/LCA-CIFAR/input/LCA_CIFAR_full.lua). The most relevant parameters of the model are set at the top, with documentation on what each parameter does. Change various paths as necessary. The rest of these parameters are already tuned for this tutorial.
 
 To find PetaVision-specific Lua modules, the Lua script reads the
 environment variable PV_SOURCEDIR for the OpenPV source directory. If this
@@ -72,7 +72,7 @@ Set PV_SOURCEDIR to your PV source directory, and then run the Lua script to gen
 
 `````````````````bash
 $ export PV_SOURCEDIR=/path/to/source/OpenPV
-$ lua input/LCA_Cifar.lua > input/LCA_Cifar.params
+$ lua input/LCA_CIFAR_full.lua > input/LCA_Cifar.params
 `````````````````
 
 To view the block diagram of the parameter file, run the draw tool.

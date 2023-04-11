@@ -13,32 +13,36 @@ This tutorial assumes you have OpenPV and all dependencies downloaded and built 
 
 ## 1. Sparse Coding and Locally Competitive Algorithms
 
-![](LCA-image-reconstruction.png)
+[A diagram showing how a collection of small image patches can be assembled
+into a larger image. The reconstruction is approximately equal to the original.
+The energy _E_ is made up from the error in the reconstruction term
+and a sparsity term.](Sparse-Coding-Illustration.png)
 
 Natural scenes can be decomposed into basic image primitives using sparse coding
-(Olshausen, Field, 1996). A patch of an image can be represented as a weighted
-(_T(u)_) linear sum of a set of feature vectors (ɸ). There exists an infinite
-number of ways to reconstruct the image patch. However, sparse coding restricts
-the network by limiting the number of feature vectors that can be used to
-reconstruct this patch. The sparse coding energy function describes a tradeoff
-between the number of active elements and reconstruction fidelity, controlled by
-a free parameter λ. Minimizing the energy function with respect to ɸ generates a
-code that creates a faithful reconstruction of the image using as few feature
-vectors as possible. These feature vectors (ɸ) can be learned using a Hebbian
-weight update rule. For images of natural scenes, these feature vectors are
-Gabor-like edge detector filters or shading elements (in the case of
-non-whitened inputs).
+(Olshausen and Field, 1996). A patch of an image can be represented as a linear sum
+of feature vectors {ɸ<sub>i</sub>}, weighted by coefficients {_a<sub>i</sub>_}.
+When the number of feature vectors is greater than the number of pixels in the
+patch to be reconstructed, there in general exists an infinite number of ways
+(linear combinations) to reconstruct the patch. However, sparse coding aims to
+select a particular linear combination that minimizes the number of feature
+vectors with nonzero weights. The sparse code itself minimizes an energy
+function that balances the number of active elements with reconstruction
+fidelity.
 
-![](LCA-equation-flowchart.png)
+[A block diagram showing how an input layer, residual layer, and leaky
+integrator interact to model the dynamical system that solves sparse
+coding.](LCA-equation-flowchart.png)
 
-The Locally Competitive Algorithm (LCA) (Rozell et al., 2008) is a dynamical
-sparse solver. The big advantage of such a model is that all computations are
-local, allowing for the algorithm to be massively parallelizable. Here, the
-residual is the difference between the input and the reconstruction. This in
-turn drives the thresholded activations _u_, changing the reconstruction to
-better explain the input. These dynamics converge to create a sparse
-representation of the input. Updates to ɸ are done via a Hebbian learning rule
-between the residual and the V1 layers.
+Here, we will use OpenPV to sparse code images using the Locally Competitive
+Algorithm (LCA) (Rozell et al., 2008). LCA is shown schematically in the
+figure above. In LCA, the coefficients {_a_<sub>_i_</sub>} are replaced by
+a set of membrane potentials {_u_<sub>_i_</sub>}, where _a = T(u)_.
+Here, _T(u)_ is a transfer function that depends on a threshold _λ_, and
+_T(u)_ = 0 for |_u_| < _λ_. It can be shown mathically that the above model
+converges to a sparse representation of the input image _I_. This tutorial aims
+to provide an intuitive sense of LCA through a hands-on demonstration.
+One advantage of LCA is that it is very parallelizable, allowing for the
+use of GPUs or neuromorphic hardware.
 
 ## 2. Setup
 These tutorials use `/path/to/source/OpenPV` as the path to the OpenPV source

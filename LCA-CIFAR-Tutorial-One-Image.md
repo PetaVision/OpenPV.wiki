@@ -19,30 +19,44 @@ The energy _E_ is made up from the error in the reconstruction term
 and a sparsity term.](Sparse-Coding-Illustration.png)
 
 Natural scenes can be decomposed into basic image primitives using sparse coding
-(Olshausen and Field, 1996). A patch of an image can be represented as a linear sum
-of feature vectors {ɸ<sub>i</sub>}, weighted by coefficients {_a<sub>i</sub>_}.
-When the number of feature vectors is greater than the number of pixels in the
-patch to be reconstructed, there in general exists an infinite number of ways
-(linear combinations) to reconstruct the patch. However, sparse coding aims to
-select a particular linear combination that minimizes the number of feature
-vectors with nonzero weights. The sparse code itself minimizes an energy
-function that balances the number of active elements with reconstruction
-fidelity.
+[\[Olshausen and Field, 1996\]](https://doi.org/10.1038/381607a0). A patch of an
+image can be represented as a linear sum of feature vectors {ɸ<sub>i</sub>},
+weighted by coefficients {_a<sub>i</sub>_}.  When the number of feature vectors
+is greater than the number of pixels in the patch to be reconstructed, there in
+general exists an infinite number of ways (linear combinations) to reconstruct
+the patch. However, sparse coding aims to select a particular linear combination
+that minimizes the number of feature vectors with nonzero weights. The sparse
+code itself minimizes an energy function that balances the number of active
+elements with reconstruction fidelity.
 
 [A block diagram showing how an input layer, residual layer, and leaky
 integrator interact to model the dynamical system that solves sparse
 coding.](LCA-equation-flowchart.png)
 
 Here, we will use OpenPV to sparse code images using the Locally Competitive
-Algorithm (LCA) (Rozell et al., 2008). LCA is shown schematically in the
-figure above. In LCA, the coefficients {_a_<sub>_i_</sub>} are replaced by
-a set of membrane potentials {_u_<sub>_i_</sub>}, where _a = T(u)_.
-Here, _T(u)_ is a transfer function that depends on a threshold _λ_, and
-_T(u)_ = 0 for |_u_| < _λ_. It can be shown mathically that the above model
-converges to a sparse representation of the input image _I_. This tutorial aims
-to provide an intuitive sense of LCA through a hands-on demonstration.
-One advantage of LCA is that it is very parallelizable, allowing for the
-use of GPUs or neuromorphic hardware.
+Algorithm (LCA)
+[\[Rozell et al., 2008\]](https://doi.org/10.1162/neco.2008.03-07-486). LCA is
+shown schematically in the figure above. In LCA, the
+coefficients {_a_<sub>_i_</sub>} are replaced by a set of membrane
+potentials {_u_<sub>_i_</sub>}, where _a = T(u)_. Here, _T(u)_ is a transfer
+function that depends on a threshold _λ_, and _T(u)_ = 0 for |_u_| < _λ_. 
+
+At the center of our  LCA implementation is the Residual layer, which computes
+the difference between the input image _I_ and the sparse reconstruction of
+that image, given by a linear combination of features weighted by activation
+coefficients _T_(_u_)ɸ. The neurons that generate the sparse code are located
+in a layer labeled _V1_. Activity in the _V1_ layer is not driven by the inner
+product of the feature vector and the image _I_, as in most neural networks,
+but rather by the inner product of the feature vector and the the Residual
+layer. Because activity is driven by the instantaneous image reconstruction
+error, this creates lateral competition between the _V1_ neurons, since any
+pixels explained by a particular _V1_ neuron are unavailable to drive activity
+in the other _V1_ neurons. A self-interaction ensures that individual _V1_
+neurons don't compete with themselves. It can be shown mathematically that the
+above model converges to a sparse representation of the input image _I_. This
+tutorial aims to provide an intuitive sense of LCA through a hands-on
+demonstration. One advantage of LCA is that it is very parallelizable, allowing
+for the use of GPUs or neuromorphic hardware.
 
 ## 2. Setup
 These tutorials use `/path/to/source/OpenPV` as the path to the OpenPV source

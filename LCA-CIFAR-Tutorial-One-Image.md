@@ -13,10 +13,21 @@ This tutorial assumes you have OpenPV and all dependencies downloaded and built 
 
 ## 1. Sparse Coding and Locally Competitive Algorithms
 
-[A diagram showing how a collection of small image patches can be assembled
-into a larger image. The reconstruction is approximately equal to the original.
-The energy _E_ is made up from the error in the reconstruction term
-and a sparsity term.](Sparse-Coding-Illustration.png)
+
+<figure>
+
+![An image of a red car in a driveway is reconstructed from small image
+patches. The original is approximately equal to the reconstruction.
+The objective function _E_ is given by a formula: 1/2 the L2 norm
+of the reconstruction term, plus a sparsity term lambda times the
+norm of T(u)](Sparse-Coding-Illustration.png)
+
+<figcaption>A natural image can be reconstructed from a dictionary of
+small image patches.  The objective function _E_ is made up from the
+error in the reconstruction term and a sparsity term.</figcaption>
+
+</figure>
+
 
 Natural scenes can be decomposed into basic image primitives using sparse coding
 [\[Olshausen and Field, 1996\]](https://doi.org/10.1038/381607a0). A patch of an
@@ -29,9 +40,16 @@ that minimizes the number of feature vectors with nonzero weights. The sparse
 code itself minimizes an energy function that balances the number of active
 elements with reconstruction fidelity.
 
-[A block diagram showing how an input layer, residual layer, and leaky
-integrator interact to model the dynamical system that solves sparse
-coding.](LCA-equation-flowchart.png)
+<figure>
+
+![Block diagram of the Input, Residual, and Leaky Integrator layers used in
+LCA, associating different parts of the LCA differential equation with
+the layers](LCA-equation-flowchart.png)
+
+<figcaption>The Input, Residual, and Leaky Integrator layers interact
+to solve the differential equation that defines LCA.</figcaption>
+
+</figure>
 
 Here, we will use OpenPV to sparse code images using the Locally Competitive
 Algorithm (LCA)

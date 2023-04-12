@@ -41,22 +41,22 @@ coefficients {_a_<sub>_i_</sub>} are replaced by a set of membrane
 potentials {_u_<sub>_i_</sub>}, where _a = T(u)_. Here, _T(u)_ is a transfer
 function that depends on a threshold _λ_, and _T(u)_ = 0 for |_u_| < _λ_. 
 
-At the center of our  LCA implementation is the Residual layer, which computes
-the difference between the input image _I_ and the sparse reconstruction of
-that image, given by a linear combination of features weighted by activation
+At the center of our LCA implementation is the Residual layer, which computes
+the difference between the input image I and the sparse reconstruction of that
+image, given by a linear combination of features weighted by activation
 coefficients _T_(_u_)ɸ. The neurons that generate the sparse code are located
-in a layer labeled _V1_. Activity in the _V1_ layer is not driven by the inner
-product of the feature vector and the image _I_, as in most neural networks,
-but rather by the inner product of the feature vector and the the Residual
-layer. Because activity is driven by the instantaneous image reconstruction
-error, this creates lateral competition between the _V1_ neurons, since any
-pixels explained by a particular _V1_ neuron are unavailable to drive activity
-in the other _V1_ neurons. A self-interaction ensures that individual _V1_
-neurons don't compete with themselves. It can be shown mathematically that the
-above model converges to a sparse representation of the input image _I_. This
-tutorial aims to provide an intuitive sense of LCA through a hands-on
-demonstration. One advantage of LCA is that it is very parallelizable, allowing
-for the use of GPUs or neuromorphic hardware.
+in a layer labeled V1. Activity in the V1 layer is not driven by the inner
+product of the feature vector and the image I, as in most neural networks, but
+rather by the inner product of the feature vector and the the Residual layer.
+Because activity is driven by the instantaneous image reconstruction error,
+this creates lateral competition between the V1 neurons, since any pixels
+explained by a particular V1 neuron are unavailable to drive activity in the
+other V1 neurons. A self-interaction ensures that individual V1 neurons don't
+compete with themselves. It can be shown mathematically that the above model
+converges to a sparse representation of the input image I. This tutorial aims
+to provide an intuitive sense of LCA through a hands-on demonstration. One
+advantage of LCA is that it is very parallelizable, allowing for the use of
+GPUs or neuromorphic hardware.
 
 ## 2. Setup
 These tutorials use `/path/to/source/OpenPV` as the path to the OpenPV source

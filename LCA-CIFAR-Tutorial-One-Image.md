@@ -135,14 +135,15 @@ convenient to copy input directory from the source tree to the build tree, and
 do the modifications on the copy.
 
 `````````````````bash
-$ cp -pr $PV_SOURCEDIR/tutorials/LCA-CIFAR/input .
+$ cp -pr $PV_SOURCEDIR/tutorials/LCA-CIFAR/input input
 $ ls input
 LCA_CIFAR_full.lua LCA_CIFAR.lua  LCA_CIFAR.png
 `````````````````
 
-We will be using LCA_CIFAR.lua file. The most relevant parameters of the model
-are set at the top of this file, with documentation on what each parameter
-does. The rest of these parameters are already tuned for this tutorial.
+We will be using the LCA_CIFAR.lua file. The most relevant parameters of the
+model are set at the top of this file, with documentation on what each
+parameter does. The rest of these parameters are already tuned for this
+tutorial.
 
 To find PetaVision-specific Lua modules, the Lua script reads the environment variable
 `PV_SOURCEDIR` (which we set above) for the OpenPV source directory. If this
@@ -165,12 +166,13 @@ The parameter file can be visualized using
  - The connection from `V1` to `InputError` computes the reconstructed image from the sparse coding.
 
 ## 3. Parameter files
+This section is optional, and goes into details of various parameters of the generated parameter file.
+
 Lua allows for some abstraction of an OpenPV params file. The generated parameter file is verbose, and contains:
 1) one column (a container for the network where network-level parameters are specified)
 2) layers (Perform computations)
 3) connections (Communicate information and perform transformations between layers)
 4) probes (Record and save variables from the cost function - energy, reconstruction error, sparsity, etc. Used to calculate the adaptive time step)
-This section is optional, and goes into details of various parameters of the generated parameter file.
 
 ### 3.1 HyPerCol
 
@@ -258,7 +260,7 @@ The arguments and their meanings are as follows.
 Run-time flag            |       Description
 -------------------------|--------------------------------------------------------------
 -p [/path/to/pv.params]  | Use this path for the parameters file (required)
--l [/path/to/log.txt]    | Write a log file to this path (if absent, log will be written to stdout/stderr)
+-l [/path/to/log.txt]    | Write a log file to this path (if absent, log messages will be written to stdout or stderr)
 -t [number]              | Use this many OpenMP threads (required if compiled with OpenMP)
 
 ## 5. Analysis
@@ -348,14 +350,16 @@ Next, let's take a look at the data structure.
 `````````````````python
 >>> input_values = input_data['values']
 >>> input_values.shape
->>> (401, 32, 32, 3)
+(401, 32, 32, 3)
 `````````````````
-There are 401 frames in the data structure, corresponding to the initial time t=0 and
-the 400 timesteps of the run. This number agrees with the nbands field of the header.
-Each frame is 32-by-32 with three features, corresponding to the size of the
-CIFAR-10 images, which are 32-by-32 images with three color channels.
+There are 401 frames in the data structure, corresponding to the initial time
+t=0 and the 400 timesteps of the run. This number agrees with the nbands field
+of the header.  Each frame is 32-by-32 with three features, corresponding to
+the size of the CIFAR-10 images, which are 32-by-32 images with three color
+channels. These values appear in the header as the nx, ny, and nf fields.
 
-Finally, the `time` field contains the simulation time at which each of the frames were written
+Finally, the `time` field contains the simulation time at which each of the
+frames were written.
 `````````````````python
 >>> input_times = input_data['time']
 >>> input_times.shape
@@ -365,38 +369,7 @@ Finally, the `time` field contains the simulation time at which each of the fram
 array([  0.,   1.,   2.,   3.,   4.,   5.,   6.,   7.,   8.,   9.,  10.,
         11.,  12.,  13.,  14.,  15.,  16.,  17.,  18.,  19.,  20.,  21.,
         22.,  23.,  24.,  25.,  26.,  27.,  28.,  29.,  30.,  31.,  32.,
-        33.,  34.,  35.,  36.,  37.,  38.,  39.,  40.,  41.,  42.,  43.,
-        44.,  45.,  46.,  47.,  48.,  49.,  50.,  51.,  52.,  53.,  54.,
-        55.,  56.,  57.,  58.,  59.,  60.,  61.,  62.,  63.,  64.,  65.,
-        66.,  67.,  68.,  69.,  70.,  71.,  72.,  73.,  74.,  75.,  76.,
-        77.,  78.,  79.,  80.,  81.,  82.,  83.,  84.,  85.,  86.,  87.,
-        88.,  89.,  90.,  91.,  92.,  93.,  94.,  95.,  96.,  97.,  98.,
-        99., 100., 101., 102., 103., 104., 105., 106., 107., 108., 109.,
-       110., 111., 112., 113., 114., 115., 116., 117., 118., 119., 120.,
-       121., 122., 123., 124., 125., 126., 127., 128., 129., 130., 131.,
-       132., 133., 134., 135., 136., 137., 138., 139., 140., 141., 142.,
-       143., 144., 145., 146., 147., 148., 149., 150., 151., 152., 153.,
-       154., 155., 156., 157., 158., 159., 160., 161., 162., 163., 164.,
-       165., 166., 167., 168., 169., 170., 171., 172., 173., 174., 175.,
-       176., 177., 178., 179., 180., 181., 182., 183., 184., 185., 186.,
-       187., 188., 189., 190., 191., 192., 193., 194., 195., 196., 197.,
-       198., 199., 200., 201., 202., 203., 204., 205., 206., 207., 208.,
-       209., 210., 211., 212., 213., 214., 215., 216., 217., 218., 219.,
-       220., 221., 222., 223., 224., 225., 226., 227., 228., 229., 230.,
-       231., 232., 233., 234., 235., 236., 237., 238., 239., 240., 241.,
-       242., 243., 244., 245., 246., 247., 248., 249., 250., 251., 252.,
-       253., 254., 255., 256., 257., 258., 259., 260., 261., 262., 263.,
-       264., 265., 266., 267., 268., 269., 270., 271., 272., 273., 274.,
-       275., 276., 277., 278., 279., 280., 281., 282., 283., 284., 285.,
-       286., 287., 288., 289., 290., 291., 292., 293., 294., 295., 296.,
-       297., 298., 299., 300., 301., 302., 303., 304., 305., 306., 307.,
-       308., 309., 310., 311., 312., 313., 314., 315., 316., 317., 318.,
-       319., 320., 321., 322., 323., 324., 325., 326., 327., 328., 329.,
-       330., 331., 332., 333., 334., 335., 336., 337., 338., 339., 340.,
-       341., 342., 343., 344., 345., 346., 347., 348., 349., 350., 351.,
-       352., 353., 354., 355., 356., 357., 358., 359., 360., 361., 362.,
-       363., 364., 365., 366., 367., 368., 369., 370., 371., 372., 373.,
-       374., 375., 376., 377., 378., 379., 380., 381., 382., 383., 384.,
+[...]
        385., 386., 387., 388., 389., 390., 391., 392., 393., 394., 395.,
        396., 397., 398., 399., 400.])
 `````````````````
@@ -524,7 +497,13 @@ arranges them in this manner. It also rescales each feature to the interval
 
 ````````````````python
 >>> weights = weights_data['values'][0, 0]
->>> wgts_display = pvtools.arrangedictionary(initial_weights)
+>>> numpy.min(weights)
+-0.62811678647995
+
+>>> numpy.max(weights)
+0.5457189679145813
+
+>>> wgts_display = pvtools.arrangedictionary(weights)
 >>> wgts_display.shape
 (88, 96, 3)
 
@@ -623,7 +602,7 @@ energy probe. We can recreate the above plot using that function:
 ...   probe_name='TotalEnergyProbe',
 ...   directory='output',
 ...   batch_element=0)
->>> matplotlib.pyplot.clf()
+>>> matplotlib.pyplot.figure(2)
 >>> matplotlib.pyplot.plot(energydata['time'], energydata['values'])
 ````````````````
 
@@ -688,14 +667,26 @@ The total energy is given by
 ````````````````
 where λ is the threshold of the transfer function. It appears in the .lua and
 .params files as VThresh. For this run, λ = 0.55.
-You can compare the values of energydata to result of this expression.
-They should match up to floating-point accuracy. Remember that the
-times for the energy probe start at t=1 and the times for layer probes start
-at t=0.
 
 The 0.5 is the usual coefficient multiplying the square of an L2-norm. It is set
 by the coefficient field in the InputErrorL2NormEnergy group near the bottom of
 the lua file. However, this parameter is typically not changed.
+
+You can compare the values of energydata to result of this expression.  They
+should match up to floating-point accuracy. Remember that the times for the
+energy probe start at t=1 and the times for layer probes start at t=0. We'll
+plot each term of the expression for E, together with the total E, on the
+same plot.
+
+````````````````python
+>>> matplotlib.pyplot.figure()
+>>> matplotlib.pyplot.clf()
+>>> matplotlib.pyplot.plot(energydata['time'], energydata['values'])
+>>> matplotlib.pyplot.plot(sparsity['time'], 0.55 * sparsity['values'])
+>>> matplotlib.pyplot.plot(
+...   inputErrorL2Norm['time'], 0.50 * inputErrorL2Norm['values'])
+>>> matplotlib.pyplot.title('Components of Total Energy')
+````````````````
 
 The sparsity penalty in this run uses the L1 norm. In some cases, we might be
 more interested in the L0 norm, that is, the number neurons with nonzero
@@ -705,14 +696,14 @@ nonzero activity at each timestep.  This probe is not included in the
 calculation of total energy for this run, but can still give useful
 information.
 ````````````````python
->>> figure;
+>>> matplotlib.pyplot.figure()
 >>> numNonzero = pvtools.readlayerprobe(
 ...   probe_name='NumNonzeroProbe',
 ...   directory='output',
 ...   batch_element=0)
 >>> matplotlib.pyplot.plot(
 ...   numNonzero['time'], numNonzero['values'])
->>> matplotlib.pyplot.title('LeakyIntegrator L0-norm')
+>>> matplotlib.pyplot.title('Leaky Integrator L0-norm')
 ````````````````
 
 ## 6 Evolution of the Reconstruction

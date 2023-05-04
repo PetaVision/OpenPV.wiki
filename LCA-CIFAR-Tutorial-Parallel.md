@@ -91,6 +91,7 @@ $ python
 ...   batch_element=0)
 ...
 >>> matplotlib.pyplot.plot(energydata['time'], energydata['values'])
+>>> matplotlib.pyplot.title('Total Energy, 16 images, sequential')
 ````````````````
 Note that the energy value spikes every 400 timesteps, as a new image arrives,
 but the sparse coding still corresponds to the old image. The energy then
@@ -127,7 +128,28 @@ values.
 ````````````````python
 >>> matplotlib.pyplot.clf()
 >>> matplotlib.pyplot.plot(sparsity['time'][800:2400], sparsity['values'][800:2400])
+>>> matplotlib.pyplot.title('Sparsity probe, timesteps [800,2400]')
 ````````````````
+
+---
+<figure>
+
+![A graph titled 'Sparsity probe, timesteps from 800 to 2400', with x-axis from
+800 to 2400 and y-axis from about 400 to about 1100. The graph of a function is
+shown.  It begins at about x=800, y=1100, then decreases sharply to about
+x=900, y=500, then increases sharply to about x=1000, y=1000, and then levels
+off to about x=1200, y=1100. There is a sharp corner at x=1200, and then the
+pattern continues from x=1200 to x=1600, this time with decreasing to about 400
+and then increasing to about 900. The pattern then repeats for two more cycles
+from x=1600 to x=2000, and again from x=2000 to
+x=2400.](Sparsity_multiple_images.png)
+
+<figcaption>The evolution of the sparsity cost over four 400-timestep cycles.
+</figcaption>
+
+</figure>
+
+---
 At the beginning of a 400-timestep display period, the system is adapted to the
 previous image. As the system evolves for the new image, image patches that no
 longer explain the data are outcompeted and their activity reduces to zero. At
@@ -182,11 +204,59 @@ $ ../tests/BasicSystemTest/Release/BasicSystemTest -p input/LCA_CIFAR_NBatch.par
 ````````````````
 
 If you now list the contents of the ouput_nbatch directory, you should see that
-there now 16 probe files for each probe, indexed from 0 through 15. The .pvp
-files, however, are the same size. The run went for 400 timesteps, and
-processed 16 images instead of one during that time. However, it was still
-working serially, and each processor did 16 times the work during each
-timestep. We can use MPI to spread the batch across several processes.
+there now 16 probe files for each probe, indexed from 0 through 15.  The run
+went for 400 timesteps, and processed 16 images instead of one during that
+time. We can use batch_element argument of the readenergyprobe or
+readlayerprobe function to read multiple batch elements of the same probe at
+once.
+````````````````python
+$ python
+>>> import pvtools
+>>> energydata = pvtools.readenergyprobe(
+...   'TotalEnergyProbe',
+...   directory='output_nbatch',
+...   batch_element=range(16))
+...
+>>> energydata['time'].shape
+(400,)
+
+>>> energydata['values'].shape
+(400, 16)
+````````````````
+The 'values' field of energydata contains the probe values for each of the 16
+elements. It is also possible to pass a list to the batch_element argument, to
+read some but not all of the batch elements. Let's plot the energy probe
+values.
+````````````````python
+>>> import matplotlib.pyplot
+>>> matplotlib.interactive(true)
+>>> matplotlib.pyplot.figure()
+>>> matplotlib.pyplot.plot(energydata['time'], energydata['values'])
+>>> matplotlib.pyplot.title('Total Energy, 16 images, parallel')
+````````````````
+
+---
+<figure>
+
+![A graph titled 'Total Energy, 16 images, parallel', with x-axis from 0 to
+400 and y-axis from about 600 to about 1600. There are 16 curves, each
+starting at x=0 and about y=1537. Each curve decreases rapidly at first
+and then levels off by about x=200. At x=200, the values of the functions
+range from about y=700 to about y=850.](TotalEnergy_nbatch.png)
+
+<figcaption>The energy cost function for the 16 images processed in parallel.
+</figcaption>
+
+</figure>
+
+---
+We describe the previous run as parallel because during each timestep of LCA,
+each of the 16 images were updated. This is in contrast to the earlier
+multiple\_images run where the 16 images were handled sequentially: one image
+was processed during the first 400 timesteps, the second from timesteps 401
+through 800, and so on. However, the computer is handling the batch
+sequentially within each timestep. We now turn to using MPI to spread the batch
+across several processes.
 
 We will create a new .params file, as usual, but now the only change we need to
 make is to the outputPath parameter. The parallelism is defined on the command

@@ -605,6 +605,7 @@ energy probe. We can recreate the above plot using that function:
 ...   batch_element=0)
 >>> matplotlib.pyplot.figure(2)
 >>> matplotlib.pyplot.plot(energydata['time'], energydata['values'])
+>>> matplotlib.pyplot.plot('Total Energy')
 ````````````````
 
 ### 5.1.4 Layer Probe Output

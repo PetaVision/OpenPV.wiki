@@ -24,10 +24,6 @@ sudo apt-get install libopenmpi-dev openmpi-bin
 # lua for writing more complex parameter files
 sudo apt-get install lua5.2 
 
-# Octave (For reading OpenPV data files)
-sudo apt-get install octave octave-image octave-parallel
-echo "pkg load image parallel" >> ~/.octaverc # loads specified packages when starting octave.
-
 # Tools for drawing network diagrams from parameter files
 sudo apt-get install npm nodejs-legacy # Needed by tool for drawing diagrams of params files.
 sudo npm install -g phantomjs     # Needed by tool for drawing diagrams of params files.
@@ -37,10 +33,10 @@ sudo npm install -g mermaid@7.0.0 Needed by tool for drawing diagrams of params 
 Note: as of this writing (July 2017), the most recent version of mermaid, 7.0.3, has a bug
 in drawing arrowheads. Accordingly, be sure to specify the version 7.0.0.
 
-CUDA and NVIDIA Driver (Optional)
+CUDA/cuDNN (Optional)
 ----------------------------------
-Our GPU acceleration depends on CUDA.  While it is possible to build and run
-PetaVision without CUDA, performance will not be nearly as good.
+Our GPU acceleration depends on CUDA and cuDNN.  While it is possible to
+build and run PetaVision without CUDA, performance will not be nearly as good.
 
 To download CUDA, go to <https://developer.nvidia.com/cuda-downloads>.
 Click the RUN file for your architecture and your version of Ubuntu. Note the location.
@@ -83,10 +79,9 @@ Reboot.
 
 Run `nvidia-smi` and make sure you see your video card.
 
-cuDNN
-----------------------------------
-It is recommended to download the cuDNN Deep Neural Network Library, which provides additional
-speed-up in computing the convolutions we use to compute input to post-synaptic layers.
+Next you will need to download the cuDNN Deep Neural Network Library, which
+provides additional speed-up in computing the convolutions we use to compute
+input to post-synaptic layers.
 
 To download cuDNN, go to <https://developer.nvidia.com/cuDNN> and click Download.
 If you haven't already registered with NVIDIA Developer you will need to do so, and then wait for email confirmation.
@@ -100,7 +95,7 @@ tar -xzf /path/to/downloaded/file -C /path/to/desired/cudnn/location
 If you omit the `-C /path/to/desired/cudnn/location` option, tar will
 expand into the current working directory.  This command will create a
 directory `/path/to/desired/cudnn/location/cuda`; when running cmake or
-ccmake (see below), you will need to set CUDNN_PATH to the full path
+ccmake (see below), you will need to set `CUDNN_PATH` to the full path
 to this directory.
 
 
@@ -109,6 +104,23 @@ Checking Out and Installing OpenPV
 To [build OpenPV and run the system tests](Building-and-Executing-PetaVision),
 please see [this page](Building-and-Executing-PetaVision).
 
-Optional: Anaconda Python
+Analysis tools
 ----------------------------------
-Ubuntu comes with python 2.7. We suggest installing [Anaconda Python](https://www.continuum.io/downloads) for analysis tools.
+We have provided some tools for working with PetaVision output files, in GNU Octave
+and Python versions.
+
+Ubuntu comes with Python installed by default, although 18.04 and older versions have
+Python version 2 by default. We recommend upgrading to version 3.
+
+To use the Python tools, you will need to add PetaVision to the PYTHONPATH environment variable.
+~~~~~~~~~~~~~~~~~~~~{.sh}
+export PYTHONPATH="${PYTHONPATH}:/path/to/source/OpenPV/python
+~~~~~~~~~~~~~~~~~~~~
+For more details see the [Python PV Tools wiki](https://github.com/PetaVision/OpenPV/wiki/Python-PV-Tools).
+
+If you would prefer to use GNU Octave, install Octave and needed packages as follows:
+~~~~~~~~~~~~~~~~~~~~{.sh}
+sudo apt-get install octave octave-image octave-parallel
+echo "addpath('/path/to/OpenPV/source/mlab/util/')" >> ~/.octaverc
+echo "pkg load image parallel" >> ~/.octaverc # loads specified packages when starting octave.
+~~~~~~~~~~~~~~~~~~~~

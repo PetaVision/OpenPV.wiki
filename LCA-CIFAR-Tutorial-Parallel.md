@@ -37,7 +37,7 @@ to a new file, then edit the new file, and then generate a separate
 .params file for each run.
 ````````````````bash
 $ cp input/LCA_CIFAR.lua input/LCA_CIFAR_Multiple_Images.lua
-````````
+````````````````
 Then, edit the new .lua file, changing the line
 ````````````````
 local numImages            = 1;   --Number of images to process. If numImages is greater than dataset size, will wrap around.

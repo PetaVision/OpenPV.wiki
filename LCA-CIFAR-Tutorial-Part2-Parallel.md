@@ -2,13 +2,18 @@
 This page is a continuation of the tutorial for using PetaVision and the
 locally competitive algorithm (LCA) for sparse coding images.  The previous
 page, using LCA to sparse code a single image, is
-[here](LCA-CIFAR-Tutorial-One-Image). On this page, we will see how PetaVision
-uses MPI for both data parallelism (several images processed in parallel) and
-model parallelism (one image split across several processes).  In the
-following, make sure that you are in the LCA-CIFAR-Tutorial directory, inside
-the build directory, that you used in the single-image tutorial. Also make sure
-that the environment variables `PV_SOURCEDIR` and `PYTHONPATH` are defined as
-before.
+[here](LCA-CIFAR-Tutorial-Part1-One-Image). On this page, we will see how
+PetaVision uses MPI for both data parallelism (several images processed in
+parallel) and model parallelism (one image split across several processes).  In
+the following, make sure that you are in the LCA-CIFAR-Tutorial directory,
+inside the build directory, that you used in the single-image tutorial. Also
+make sure that the environment variables `PV_SOURCEDIR` and `PYTHONPATH` are
+defined as before:
+````````````````bash
+$ PV_SOURCEDIR=/path/to/source/OpenPV # change to the correct path on your system
+$ export PV_SOURCEDIR
+$ export PYTHONPATH="$PYTHONPATH":$PV_SOURCEDIR/python
+````````````````
 
 ## 1. Multiple images
 In the preceding run, we sparse coded a single image. The .params file
@@ -389,3 +394,12 @@ suitable choice of options, even if a suitable choice exists.
 Finally, if none of -rows, -columns, or -batchwidth is present, the program
 proceeds adds the option `-batchwidth 1` and attempts to choose -rows and
 -columns as described above.
+
+## 5 Conclusion
+
+In this page, we saw how to use PetaVision to sparse code several images in
+parallel. Up to this point, we have been using random initial weights that
+are specified start of the run and remain fixed. In the
+[next part](LCA-CIFAR-Tutorial-Part3-Learning-Weights) of the tutorial
+(currently under development), we will see how to have PetaVision update the
+weights to improve the sparse coding.

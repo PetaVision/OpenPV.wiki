@@ -725,6 +725,6 @@ a close approximation of the original image.
 ## 7 Conclusion
 
 In this page, we saw how to use PetaVision to sparse code an image using random
-initial weights. In the (next part)[LCA-CIFAR-Tutorial-Parallel] of the
-tutorial (currently under development), we will see how PetaVision implements
-parallelism to process multiple images.
+initial weights. In the [next part](LCA-CIFAR-Tutorial-Part2-Parallel) of the
+tutorial, we will see how PetaVision implements parallelism to process multiple
+images.

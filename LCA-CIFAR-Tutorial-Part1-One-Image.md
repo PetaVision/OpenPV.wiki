@@ -153,7 +153,6 @@ The output of the Lua script is a text file of parameters which PetaVision will
 read as its input. The usual filename extension for a parameter file is
 `.params`.
 
-
 `````````````````bash
 $ lua input/LCA_CIFAR.lua > input/LCA_CIFAR-One-Image.params
 `````````````````
@@ -397,7 +396,6 @@ to the range 0-255 and display.
 >>> concat_normalized = (concatenated - numpy.min(concatenated)) / (numpy.max(concatenated) - numpy.min(concatenated))
 >>> concat_8bit = numpy.uint8(concat_normalized * 255)
 
->>> import matplotlib
 >>> import matplotlib.pyplot
 >>> matplotlib.interactive(True)
 >>> matplotlib.pyplot.figure(1)
@@ -453,7 +451,7 @@ kx0        = 0
 ky0        = 0
 nbatch     = 1
 nbands     = 1
-time       = 400.0
+time       = 0.0
 nxp        = 8
 nyp        = 8
 nfp        = 3
@@ -470,14 +468,16 @@ the dictionary elements are 8x8x3 pixels each, and that the dictionary has
 
 ````````````````python
 >>> weights_data['time']
-array([400.])
+array([0.])
 ````````````````
 
 Here the time field only contains a single element, because we only wrote the
-weights once, at the end of the run. We are not yet learning the weights, so
-there is no need to write the weights more than once. In the lua file, the first
-time the weights are written is specified by the connInitialWrite variable, and
-the period is specified by connWriteStep.
+weights once, at the beginning of the run. We are not yet learning the weights,
+so there is no need to write the weights more than once. In the lua file, the
+first time the weights are written is specified by the connInitialWrite
+variable, and the period is specified by connWriteStep. Here connInitialWrite
+is set to 0, and connWriteStep is set to infinity. Later in the tutorial, when
+we introduce learning weights, we will change the value of connWriteStep.
 
 ````````````````python
 >>> weights_values = weights_data['values']
@@ -499,7 +499,7 @@ arranges them in this manner. It also rescales each feature to the interval
 ````````````````python
 >>> weights = weights_data['values'][0, 0]
 >>> numpy.min(weights)
--0.62811678647995
+-0.6359400153160095
 
 >>> numpy.max(weights)
 0.5457189679145813
@@ -515,8 +515,7 @@ arranges them in this manner. It also rescales each feature to the interval
 1.0
 ````````````````
 
-Let's display the weight dictionary.
-
+In order to display the weights, we convert to 8-bit values.
 
 ````````````````python
 >>> wgts_display_8bit = numpy.uint8(wgts_display * 127.5 + 127.500001)
@@ -542,27 +541,27 @@ use another terminal window to inspect the file.
 ````````````````bash
 $ head output/TotalEnergyProbe_batchElement_0.txt
 time,index,energy
-  1.000000, 0, 0.000000000
-  2.000000, 0, 1534.488694312
-  3.000000, 0, 1531.609262336
-  4.000000, 0, 1529.017901876
-  5.000000, 0, 1525.639943256
-  6.000000, 0, 1522.199141338
-  7.000000, 0, 1518.694952308
-  8.000000, 0, 1515.127053627
-  9.000000, 0, 1511.494540624
+  1.000000, 0, 1537.383299127
+  2.000000, 0, 1534.488694107
+  3.000000, 0, 1531.883096583
+  4.000000, 0, 1528.487269416
+  5.000000, 0, 1525.028296310
+  6.000000, 0, 1521.505614520
+  7.000000, 0, 1517.918903758
+  8.000000, 0, 1514.267251211
+  9.000000, 0, 1510.550653218
 
 $ tail output/TotalEnergyProbe_batchElement_0.txt
-391.000000, 0, 778.558122332
-392.000000, 0, 778.535319180
-393.000000, 0, 778.513422699
-394.000000, 0, 778.492865462
-395.000000, 0, 778.472932752
-396.000000, 0, 778.452627144
-397.000000, 0, 778.431898523
-398.000000, 0, 778.410676417
-399.000000, 0, 778.389695863
-400.000000, 0, 778.369110313
+391.000000, 0, 778.535635298
+392.000000, 0, 778.513739818
+393.000000, 0, 778.493150292
+394.000000, 0, 778.473222118
+395.000000, 0, 778.452910503
+396.000000, 0, 778.432210680
+397.000000, 0, 778.410978743
+398.000000, 0, 778.389987279
+399.000000, 0, 778.369409432
+400.000000, 0, 778.348745163
 ````````````````
 
 (Your results may differ in the last few decimal points).
@@ -586,10 +585,10 @@ $ python
 >>> timestamps = probedata[:, 0]
 >>> energy = probedata[:, 2]
 
->>> import matplotlib
 >>> import matplotlib.pyplot
 >>> matplotlib.interactive(True)
 >>> matplotlib.pyplot.plot(timestamps, energy)
+>>> matplotlib.pyplot.plot('Total Energy')
 ````````````````
 The plot shows that the energy starts at about 1500, and then decreases
 steadily over the run, appearing to converge to a new steady state of about 800
@@ -646,13 +645,13 @@ the run.
 >>> matplotlib.pyplot.clf()
 >>> matplotlib.pyplot.plot(
 ...   sparsity['time'], sparsity['values'])
->>> matplotlib.pyplot.title('Leaky Integrator L1-norm');
+>>> matplotlib.pyplot.title('Leaky Integrator L1-norm')
 
 >>> matplotlib.pyplot.figure(2)
 >>> matplotlib.pyplot.clf()
 >>> matplotlib.pyplot.plot(
-...   inputErrorL2Norm['time'], inputErrorL2Norm['values']);
->>> matplotlib.pyplot.title('Input Reconstruction Error L2-norm');
+...   inputErrorL2Norm['time'], inputErrorL2Norm['values'])
+>>> matplotlib.pyplot.title('Input Reconstruction Error L2-norm')
 ````````````````
 At the start of the run, the leaky integrator layer has no activations. Hence
 the sparsity penalty measured by SparsityProbe is zero. However, the

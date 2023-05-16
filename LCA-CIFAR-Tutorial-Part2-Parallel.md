@@ -45,11 +45,11 @@ $ cp input/LCA_CIFAR.lua input/LCA_CIFAR_Multiple_Images.lua
 ````````````````
 Then, edit the new .lua file, changing the line
 ````````````````
-local numImages            = 1;   --Number of images to process. If numImages is greater than dataset size, will wrap around.
+local numImages            = 1;   --Number of images to process.
 ````````````````
 to
 ````````````````
-local numImages            = 16;  --Number of images to process. If numImages is greater than dataset size, will wrap around.
+local numImages            = 16;  --Number of images to process.
 ````````````````
 and the line
 ````````````````
@@ -86,7 +86,6 @@ directory.
 ````````````````python
 $ python
 >>> import pvtools
->>> import matplotlib
 >>> import matplotlib.pyplot
 >>> matplotlib.interactive(True)
 >>> matplotlib.pyplot.figure(1)
@@ -94,17 +93,16 @@ $ python
 ...   probe_name='TotalEnergyProbe', 
 ...   directory='output_multiple_images', 
 ...   batch_element=0)
-...
 >>> matplotlib.pyplot.plot(energydata['time'], energydata['values'])
 >>> matplotlib.pyplot.title('Total Energy, 16 images, sequential')
 ````````````````
-Note that the energy value spikes every 400 timesteps, as a new image arrives,
-but the sparse coding still corresponds to the old image. The energy then
-decreases towards a minimum (for that image) as the system solves for the
+Note that the energy value has a spike every 400 timesteps, as a new image
+arrives, but the sparse coding still corresponds to the old image. The energy
+then decreases towards a minimum (for that image) as the system solves for the
 sparse coding of the new image.
 
 Indeed, we can see the reconstruction error spike upward when a new image is
-presented, and decrease (but not to zero) as the sparse coding for the new
+presented, and then decrease (but not to zero) as the sparse coding for the new
 image improves.
 ````````````````python
 >>> matplotlib.pyplot.figure(2)
@@ -112,7 +110,6 @@ image improves.
 ...   probe_name='InputErrorL2NormProbe',
 ...   directory='output_multiple_images',
 ...   batch_element=0)
-...
 >>> matplotlib.pyplot.plot(inputerror['time'], inputerror['values'])
 ````````````````
 
@@ -123,7 +120,6 @@ It's worth discussing the values of the sparsity probe in a bit more detail.
 ...   probe_name='SparsityProbe',
 ...   directory='output_multiple_images',
 ...   batch_element=0)
-...
 >>> matplotlib.pyplot.plot(sparsity['time'], sparsity['values'])
 ````````````````
 Note that after the first image, when a new image is presented, the sparsity
@@ -181,7 +177,7 @@ nbatch parameter.
 ````````````````bash
 $ cp input/LCA_CIFAR_Multiple_Images.lua input/LCA_CIFAR_NBatch.lua
 ````````````````
-In `input/LCA_CIFAR_NBatch.lua` file, change the line
+In the `input/LCA_CIFAR_NBatch.lua` file, change the line
 ````````````````
 local nbatch               = 1;   --Number of images to process in parallel 
 ````````````````
@@ -211,7 +207,7 @@ $ ../tests/BasicSystemTest/Release/BasicSystemTest -p input/LCA_CIFAR_NBatch.par
 If you now list the contents of the ouput_nbatch directory, you should see that
 there now 16 probe files for each probe, indexed from 0 through 15.  The run
 went for 400 timesteps, and processed 16 images instead of one during that
-time. We can use batch_element argument of the readenergyprobe or
+time. We can use the batch_element argument of the readenergyprobe or
 readlayerprobe function to read multiple batch elements of the same probe at
 once.
 ````````````````python
@@ -221,7 +217,6 @@ $ python
 ...   'TotalEnergyProbe',
 ...   directory='output_nbatch',
 ...   batch_element=range(16))
-...
 >>> energydata['time'].shape
 (400,)
 
@@ -234,7 +229,7 @@ read some but not all of the batch elements. Let's plot the energy probe
 values.
 ````````````````python
 >>> import matplotlib.pyplot
->>> matplotlib.interactive(true)
+>>> matplotlib.interactive(True)
 >>> matplotlib.pyplot.figure()
 >>> matplotlib.pyplot.plot(energydata['time'], energydata['values'])
 >>> matplotlib.pyplot.title('Total Energy, 16 images, parallel')
@@ -388,8 +383,9 @@ chosen so that numRows \* numColumns is the number of processes.
 
 If -batchwidth is specified but neither -rows nor -columns is specified, the
 program tries to choose -rows and -columns so that they are close to
-sqrt(numProcesses) and their product is numProcesses. It may not come up with a
-suitable choice of options, even if a suitable choice exists.
+sqrt(numProcesses/batchWidth) and their product is numProcesses/batchWidth.
+It may not come up with a suitable choice of options, even if a suitable
+choice exists.
 
 Finally, if none of -rows, -columns, or -batchwidth is present, the program
 proceeds adds the option `-batchwidth 1` and attempts to choose -rows and

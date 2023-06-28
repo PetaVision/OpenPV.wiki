@@ -6,9 +6,16 @@ dependencies are met. To install dependencies, please see the installation page 
 
 ## Downloading and Building OpenPV
 ### Downloading the OpenPV Repository:
+
+To download the OpenPV repository, run the following command:
 ~~~~~~~~~~~~~~~~~~~~{.sh}
-git clone https://github.com/PetaVision/OpenPV.git
+git clone -b develop https://github.com/PetaVision/OpenPV.git
 ~~~~~~~~~~~~~~~~~~~~
+
+The above command creates the directory OpenPV, downloads the git repository
+into it, and switches into the develop branch. We recommend working from the
+develop branch because this branch will have the most up-to-date features and
+bugfixes.
 
 ### Building (Simplest Method):
 After downloading the repository, run the following commands:

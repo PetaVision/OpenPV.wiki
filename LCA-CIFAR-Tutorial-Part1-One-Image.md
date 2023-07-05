@@ -149,6 +149,17 @@ To find PetaVision-specific Lua modules, the Lua script reads the environment va
 `PV_SOURCEDIR` (which we set above) for the OpenPV source directory. If this
 variable is not set, it uses `$HOME/OpenPV` as the default.
 
+The .lua file assumes that you compiled with CUDA/cuDNN and are on a machine
+with a GPU. If you compiled without CUDA, edit the LCA_CIFAR.lua file to
+change the line
+`````````````````
+local useGpu               = true;
+`````````````````
+to
+`````````````````
+local useGpu               = false;
+`````````````````
+
 The output of the Lua script is a text file of parameters which PetaVision will
 read as its input. The usual filename extension for a parameter file is
 `.params`.

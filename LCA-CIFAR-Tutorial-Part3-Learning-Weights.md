@@ -259,3 +259,11 @@ We can also compare the reconstructed images.
 >>> matplotlib.pyplot.imshow(recon_from_learned_8bit)
 ````````````````
 The reconstruction from the learned weights is much less noisy.
+
+## Conclusion
+
+In this page, we saw how to use weight plasticity to adapt the weights
+of a connection to the input dataset. In the
+[next part](LCA-CIFAR-Tutorial-Part4-Params-Files) of the tutorial
+(currently under development), we will look at the params file
+in more detail than we have so far.

@@ -145,9 +145,9 @@ model are set at the top of this file, with documentation on what each
 parameter does. The rest of these parameters are already tuned for this
 tutorial.
 
-To find PetaVision-specific Lua modules, the Lua script reads the environment variable
-`PV_SOURCEDIR` (which we set above) for the OpenPV source directory. If this
-variable is not set, it uses `$HOME/OpenPV` as the default.
+To find PetaVision-specific Lua modules, the Lua script reads the environment
+variable `PV_SOURCEDIR` (which we set above) for the OpenPV source directory.
+If this variable is not set, it uses `$HOME/OpenPV` as the default.
 
 The .lua file assumes that you compiled with CUDA/cuDNN and are on a machine
 with a GPU. If you compiled without CUDA, edit the LCA_CIFAR.lua file to
@@ -168,95 +168,27 @@ read as its input. The usual filename extension for a parameter file is
 $ lua input/LCA_CIFAR.lua > input/LCA_CIFAR-One-Image.params
 `````````````````
 
-The parameter file can be visualized using
-[this diagram](https://raw.githubusercontent.com/PetaVision/OpenPV/master/tutorials/LCACifar/input/LCA_CIFAR.png).
+A more detailed description of the .params file will wait until later in the
+tutorial, but here we provide some general ideas.
+
+---
+<figure>
+
+![Four flowchart blocks labeled "Image", "Error", "V1", and "Recon". An arrow
+goes from Image to Error. Arrows in both directions go from Error to V1 and
+from V1 to Error. Finally, an arrow goes from V1 to
+Recon](V1_LCA_blockdiagram.png)
+
+</figure>
+
+---
+The figure above shows the layers of an LCA implementation.
 
  - `Input` takes an image from the CIFAR-10 dataset, normalizes luminance, and passes its values to `InputError` on the positive channel, where the values are simply copied over.
  - `InputError` computes the difference between the input and the reconstruction from `InputRecon`, which drives the minimization of the sparse coding energy function in the leaky integrator, here labeled `V1`.
  - The connection from `V1` to `InputError` computes the reconstructed image from the sparse coding.
 
-## 3. Parameter files
-This section is optional, and goes into details of various parameters of the generated parameter file.
-
-Lua allows for some abstraction of an OpenPV params file. The generated parameter file is verbose, and contains:
-1) one column (a container for the network where network-level parameters are specified)
-2) layers (Perform computations)
-3) connections (Communicate information and perform transformations between layers)
-4) probes (Record and save variables from the cost function - energy, reconstruction error, sparsity, etc. Used to calculate the adaptive time step)
-
-### 3.1 HyPerCol
-
-The column is the outermost wrapper of the simulation; all the layers are proportional to the column. The column sets up a bunch of key simulation details such as how long to run, where to save files, how frequently and where to checkpoint, and adaptive time-step parameters.
-Here are a few of the important ones:
-
-HyPerCol Parameter         |  Description
----------------------------|--------------------------------------------------------------------
-`stopTime`                 |  sets how long to run experiment; (start - stop)/dt = number of timesteps
-`dt`                       |  length of timestep; stopTime / dt is the number of timesteps to run
-`outputPath`               |  sets directory path for experiment output
-`nx`                       |  x-dimensions of column; typically match to input image size
-`ny`                       |  y-dimensions of column; typically match to input image size
-`checkpointWriteDir`       |  sets directory path for experiment checkpoints; usually output/Checkpoints
-
-For more details on the HyPerCol please read the documentation: [HyPerCol Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerCol.html#member-group)
-
-### 3.2 HyPerLayer
-
-The layers are where the neurons are contained and their dynamics described. You can set up layers that convolve inputs, have self-self interactions, or even just copy the layer properties or activities of one layer to another and more. All layers are subclassed from HyPerLayer and you can read about their individual properties by following some of the Doxygen documentation.
-
-Some important parameters to notice are nxScale, nyScale and nf since they set up physical dimensions of the layer. phase and displayPeriod describe some of the temporal dynamics of the layer.  Most layers have their own unique properties that you can explore further on your own.  For now this is a good snapshot. The table below summarizes the types of layers we use and roles in this experiment:
-
-Layer Class               |   "Name"            |  Description
---------------------------|---------------------|------------------------------------------------
-`ImageLayer`              | `"Input"`           | loads images from inputPath
-`HyPerLayer`              | `"InputError"`      | computes residual error between Input and LeakyIntegrator
-`HyPerLCALayer`           | `"LeakyIntegrator"` | codes a sparse representation of Input using LCA
-`HyPerLayer`              | `"InputRecon"`      | reconstruction of input, feeds back into error
-
-
-Let's look more closely at some more of the layer parameters: displayPeriod, writeStep, triggerFlag, and phase. ImageLayer has a parameter 'displayPeriod' that sets the number of  timesteps an image is shown. We then typically set the writeStep and initialWriteTime to be some integer interval of displayPeriod, but this isn't necessary. For example if you want to see what the sparse reconstruction looks like while the same image is being shown to LeakyIntegrator, you can change the writeStep for "InputRecon" to 1 (just note that your output file will get very large very quickly so you may want change the stopTime to a smaller value if you want this sort of visualization).
-
-writeStep determines how frequently OpenPV outputs to the .pvp file (this is the unique binary format used for OpenPV). Triggering can be used to specify when a layer or connection will perform updates. The default behavior is to update every time step. For example, the MomentumConn `LeakyIntegratorToInputError` has triggerLayerName = "Input".  This means that the connection will only update its weights when `Input` presents a new image.
-
-Normally, we would like to view the reconstruction after converging on a sparse approximation. This is where phase comes in. Phase determines the order of layers to update at a given timestep. In this tutorial, the phases are fairly straightforward, however there might be cases when a different behavior is desired.
-
-Layer Class               |  "Name"            |  Phase
---------------------------|--------------------|-----------
-`ImageLayer`              | `"Input"`          |    0
-`HyPerLayer`              | `"InputError"`     |    1
-`HyPerLCALayer`           | `"LeakyIntegrator` |    2
-`HyPerLayer`              | `"InputRecon"`     |    3
-
-For more details on the HyPerLayer parameters please read the documentation: [HyPerLayer Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerLayer.html#member-group)
-
-### 3.3 HyPerConn
-
-The connections connect neurons to other neurons in different layers. Similar to layers, connections are all subclassed from their base class HyPerConn. Connections can learn weights, transform, and scale data from one layer to another.
-
-Connections in OpenPV are always described in terms of their pre and postLayerName, their channel code, and their patch size (or receptive field). We use a naming convention of `[PreLayerName]To[PostLayerName]` but it is not required if you explicitly define the pre and post layer.
-
-The `channelCode` value determines if the connection is excitatory (0), inhibitory (1), or passive (-1).  In a typical ANN layer, we subtract the input of the inhibitory channel from the excitatory channel. Passive does not actually deliver any data to the post layer, but is useful when you want a connection to only learn weights.
-
-Patch size is determined by the nxp, nyp, and nfp parameters.  Restrictions on how you can set these values are explained in detail in [Patch Size and Margin Width Requirements].
-
-The following table summarizes the types of connections that are used and their
-roles in this experiment:
-
-Connection Class    |  "Name"                    | Description
---------------------|----------------------------|-------------------------------------------
-`RescaleConn`       | `"InputToError"`           | Copies and scales the input to the error layer
-`TransposeConn`     | `"ErrorToLeakyIntegrator"` | Transposes (flips pre/post) the LeakyIntegratorToError weights
-`MomentumConn`      | `"LeakyIntegratorToError"` | A learning connection that uses a momentum learning rate
-`CloneConn`         | `"LeakyIntegratorToRecon"` | Clones LeakyIntegratortoError weights to send to reconstruction
-`IdentConn`         | `"ReconToError"`           | Copies the reconstruction activities to the error layers negative channel
-
-For more details on the HyPerConn parameters please read the documentation: [HyPerConn Parameters](http://petavision.github.io/doxygen/classPV_1_1HyPerConn.html#member-group)
-
-### 3.4 Probes
-
-Probes are used to calculate the energy of the network and adapt the timescale used for each tick. More information about this can be found on the [AdaptiveTimeScaleProbe](https://github.com/PetaVision/OpenPV/wiki/AdaptiveTimeScaleProbe) page.
-
-## 4. Sparse coding an image
+## 3. Sparse coding an image
 
 After generating the OpenPV parameter file, we can now start the run. Here we use one of the system test executables (`BasicSystemTest`) to run the model (Later releases will have a dedicated executable).
 
@@ -273,7 +205,7 @@ Run-time flag          |       Description
 -l /path/to/log.txt    | Write a log file to this path (if absent, log messages will be written to stdout or stderr)
 -t number              | Use this many OpenMP threads (required if compiled with OpenMP)
 
-## 5. Analysis
+## 4. Analysis
 
 OpenPV writes its output to binary '.pvp' files, and the output of probes to
 text files. OpenPV includes a python package for reading .pvp files and probe
@@ -302,7 +234,7 @@ parameter, the size of your .pvp files can range from KB to GB. For this
 and the LeakyIntegrator layer is about 14MB. The LeakyIntegratorToInputError
 .pvp file is about 40MB.
 
-## 5.1 Reading PVP Files
+## 4.1 Reading PVP Files
 
 We provide basic tools for reading various types of .pvp files into a Python
 numpy array. We will be using the numpy and matplotlib packages, as well as
@@ -316,7 +248,7 @@ $ export PYTHONPATH="$PYTHONPATH":$PV_SOURCEDIR/python
 $ python
 ````````````````
 
-### 5.1.1 Layer PVP files
+### 4.1.1 Layer PVP files
 
 As a simple analysis case, let's view an original image and its reconstruction.
 ````````````````python
@@ -430,7 +362,7 @@ As you should be able to see, the reconstruction looks similar to the original
 image, but the error is quite noticeable, as the run has not learned weights
 suitable to the dataset.
 
-### 5.1.2 Connection PVP files
+### 4.1.2 Connection PVP files
 
 The dictionary of features is in the connection "LeakyIntegratorToInputError"
 and the evolution of the dictionary is written to the
@@ -537,7 +469,7 @@ This shows the initial weights, which are mostly zero with a few nonzero
 values at random locations. As we saw in the previous section, we can use these
 weights to sparse code an image, but the sparse coding will not be very good.
 
-### 5.1.3 Energy Probe Output
+### 4.1.3 Energy Probe Output
 
 As discussed at the beginning of this tutorial, the LCA minimizes an objective
 function. The objective function is calculated by a probe, named
@@ -618,7 +550,7 @@ energy probe. We can recreate the above plot using that function:
 >>> matplotlib.pyplot.plot('Total Energy')
 ````````````````
 
-### 5.1.4 Layer Probe Output
+### 4.1.4 Layer Probe Output
 
 The objective function consists of a sum of two terms, each consisting of a
 norm of one of the layers: the L1 norm of the LeakyIntegrator layer, and the
@@ -702,7 +634,7 @@ same plot.
 ````````````````
 
 The sparsity penalty in this run uses the L1 norm. In some cases, we might be
-more interested in the L0 norm, that is, the number neurons with nonzero
+more interested in the L0 norm, that is, the number of neurons with nonzero
 activity. The .lua file adds one more layer probe to LeakyIntegrator,
 `NumNonzeroProbe` which counts the number of leaky integrator neurons with
 nonzero activity at each timestep.  This probe is not included in the
@@ -719,7 +651,7 @@ information.
 >>> matplotlib.pyplot.title('Leaky Integrator L0-norm')
 ````````````````
 
-## 6 Evolution of the Reconstruction
+## 5 Evolution of the Reconstruction
 
 We can see the evolution of the reconstruction using the `animate_layers.py`
 script. Exit Python and run the following command:
@@ -732,7 +664,7 @@ python $PV_SOURCEDIR/tutorials/LCA-CIFAR/scripts/animate_layers.py output/Input.
 Opening the recon.gif file will show the recon layer evolving from flat gray to
 a close approximation of the original image.
 
-## 7 Conclusion
+## 6 Conclusion
 
 In this page, we saw how to use PetaVision to sparse code an image using random
 initial weights. In the [next part](LCA-CIFAR-Tutorial-Part2-Parallel) of the

@@ -82,7 +82,7 @@ $PV_SOURCEDIR/python/draw -l -p input/LCA_Cifar.params
 
 The visualization of the parameter file should look like so.
 
-![](https://raw.githubusercontent.com/PetaVision/OpenPV/master/tutorials/LCA-CIFAR/input/LCA_Cifar.png)
+![](V1_LCA_blockdiagram.png)
 
  - `Input` takes images from 'mixed_cifar.txt', normalizes luminance, and passes its values to `InputError` on the positive channel, where the values are simply copied over.  
  - `InputError` computes the difference between the input and the reconstruction from `InputRecon`, which drives the minimization of the sparse coding energy function in `V1`.

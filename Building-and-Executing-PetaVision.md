@@ -81,7 +81,7 @@ your system allows by default.
 system using gcc, set this to `-fopenmp`.  If you are using OpenMP on a
 Mac, set this to the argument that clang needs to compile with OpenMP.  If
 you followed the instructions on the [macOS Installation](MacOS-Installation)
-page, set this variable to `-fopenmp=libiomp5`.
+page, set this variable to `-fopenmp=libomp`.
 
 **PV\_SYSTEM\_TEST\_THREADS**: Leave blank if compiling without OPENMP. Set
 something small to run system tests quickly (1-4).

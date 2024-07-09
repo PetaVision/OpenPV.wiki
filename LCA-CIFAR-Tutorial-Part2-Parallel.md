@@ -368,7 +368,7 @@ Now we run with 2 rows, 2 columns, and batchwidth 2. This means that each
 process will work on eight of the sixteen images, and will work on one quarter
 (half vertically and half horizontally) of each image that it handles.
 ````````````````bash
-$ mpiexec -np 8 ../tests/BasicSystemTest/Release/BasicSystemTest -p input/LCA_CIFAR_Model_Parallelism.params -columns 2 -rows 2 -batchwidth 2 -l LCA-CIFAR-run.log -t 2
+$ mpiexec -np 8 ../tests/BasicSystemTest/Release/BasicSystemTest -p input/LCA_CIFAR_Full_Parallelism.params -columns 2 -rows 2 -batchwidth 2 -l LCA-CIFAR-run.log -t 2
 ````````````````
 
 We note here that it is not necessary to specify all three of the options
